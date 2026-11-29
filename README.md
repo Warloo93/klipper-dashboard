@@ -21,12 +21,13 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 - **Push notifications** for first layer done, print done, filament runout, pause and error. Each one can include a camera snapshot
 - **Print status in the notification bar** shows percentage, time left and a progress bar
 - **Several printers** you can switch between in one tap
-- **Temperatures** with history graphs and presets. Multi-tool printers show the active hotend, and a tap shows all of them
+- **Temperatures** with ring gauges and presets
+- **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked
 - **Exclude objects** from a bed map while printing
-- **Axis control** with jog, home, QGL, bed mesh and motors off
-- **Fans, speed and flow** (±1 / 5 / 10 %), extrude and retract, macros and a G-code console
+- **Axis control** with a jog dial, per-axis homed indicator, home all and motors off
+- **Fans** with ring gauges, **speed and flow** (±1 / 5 / 10 %), extrude and retract, macros and a G-code console
 - **Customizable dashboard** where you reorder, hide or move cards between tabs
-- **Themes** with dark or light mode, 5 color schemes and fully custom colors
+- **Dark and light mode**
 - **Languages:** English, plus Hungarian picked automatically from the phone's language
 - Layer number is worked out from Z and the file's layer heights when the slicer doesn't report it
 

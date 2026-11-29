@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         s.setAllowUniversalAccessFromFileURLs(true);  // lets the page talk to Moonraker without CORS setup
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-        web.setBackgroundColor(Color.parseColor("#161C18"));
+        web.setBackgroundColor(Color.parseColor("#111214"));
         web.addJavascriptInterface(new Bridge(), "KlipperBridge");
 
         web.setWebViewClient(new WebViewClient() {
