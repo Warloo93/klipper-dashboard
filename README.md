@@ -1,5 +1,10 @@
 # Klipper Dashboard
 
+> **Inspired by [Mobileraker](https://github.com/Clon1998/mobileraker) and [OctoApp](https://octoapp.eu).**
+> The layout is similar to these great apps, so huge thanks to their developers.
+> No code or assets were copied: Klipper Dashboard is written from scratch (HTML/JS in an Android WebView).
+> If you want a mature, full-featured app, check them out too!
+
 **A completely free Android app for Klipper 3D printers.**
 No ads, no account, no cloud. The app talks straight to your printer's Moonraker on your home network.
 
