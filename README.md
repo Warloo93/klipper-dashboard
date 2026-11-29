@@ -1,0 +1,85 @@
+# Klipper Dashboard
+
+**A completely free Android app for Klipper 3D printers.**
+No ads, no account, no cloud. The app talks straight to your printer's Moonraker on your home network.
+
+<p>
+  <img src="docs/dashboard.png" width="200" alt="Dashboard">
+  <img src="docs/temps-axis.png" width="200" alt="Temperatures and axis control">
+  <img src="docs/control.png" width="200" alt="Control tab">
+  <img src="docs/notifications.png" width="200" alt="Notification settings">
+</p>
+
+## Features
+
+- **Live WebRTC camera** with low latency. Supports camera-streamer (Crowsnest, Snapmaker U1 extended firmware) and go2rtc (e.g. Frigate)
+- **Push notifications** for first layer done, print done, filament runout, pause and error. Each one can include a camera snapshot
+- **Print status in the notification bar** shows percentage, time left and a progress bar
+- **Several printers** you can switch between in one tap
+- **Temperatures** with history graphs and presets. Multi-tool printers show the active hotend, and a tap shows all of them
+- **Exclude objects** from a bed map while printing
+- **Axis control** with jog, home, QGL, bed mesh and motors off
+- **Fans, speed and flow** (±1 / 5 / 10 %), extrude and retract, macros and a G-code console
+- **Customizable dashboard** where you reorder, hide or move cards between tabs
+- **Themes** with dark or light mode, 5 color schemes and fully custom colors
+- **Languages:** English, plus Hungarian picked automatically from the phone's language
+- Layer number is worked out from Z and the file's layer heights when the slicer doesn't report it
+
+## Install
+
+1. Download the latest `.apk` from [Releases](../../releases).
+2. Open it on your phone and allow installing from this source.
+3. Tap **Add printer**, then enter the printer's IP address (e.g. `192.168.1.50`).
+
+Requirements: Android 8.0 or newer, and a Klipper printer with Moonraker on the same network.
+
+### Camera
+
+In the printer's ⚙ settings pick the camera type:
+
+| Type | WebRTC endpoint |
+|---|---|
+| camera-streamer (Crowsnest, Snapmaker U1) | `/webcam/webrtc` |
+| go2rtc | `http://<host>:1984/api/webrtc` plus the stream name |
+
+Notification images use the snapshot URL from Moonraker's `[webcam]` config automatically. You can override it per printer.
+
+### Notifications
+
+Turn them on in **Settings → Notifications** and choose which events notify and which include an image.
+If notifications stop after a while, set the app's battery usage to *Unrestricted*.
+
+## Support
+
+The app is and stays free. If you find it useful, you can buy me a coffee:
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/warloo93)
+
+Bug reports and feature requests are welcome in [Issues](../../issues).
+
+---
+
+## For developers
+
+| What | File |
+|---|---|
+| The whole UI (layout, colors, texts, logic) | `app/src/main/assets/index.html` |
+| Translations | `I18N` object in `index.html` |
+| Color themes | `THEMES` object in `index.html` |
+| WebView wrapper (back button, fullscreen, bridge) | `app/src/main/java/com/klipperdash/app/MainActivity.java` |
+| Background notifications | `app/src/main/java/com/klipperdash/app/PrinterMonitorService.java` |
+| App icon | `app/src/main/res/drawable/ic_launcher_foreground.xml` |
+| Version | `versionCode` / `versionName` in `app/build.gradle.kts` |
+
+**Quick UI editing:** open `app/src/main/assets/index.html` in a desktop browser. It runs in demo mode with fake data, so you see changes instantly. Inside the Android app it switches to real mode.
+
+**Build:** open the folder in Android Studio and use Build → Build APK(s), or run `./gradlew assembleRelease`.
+Every push also builds an APK with GitHub Actions (Actions tab → latest run → *KlipperDashboard-apk*).
+
+The release build is signed with the debug key so it installs directly. Use your own signing key for store releases.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+*Not affiliated with the Klipper or Moonraker projects.*

@@ -1,0 +1,398 @@
+package com.klipperdash.app;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Build;
+import android.os.IBinder;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Background printer watcher. Polls every printer's Moonraker and posts a notification
+ * (optionally with a camera snapshot) when a selected event happens.
+ * Config comes from the web UI via KlipperBridge.saveConfig().
+ */
+public class PrinterMonitorService extends Service {
+
+    static final String PREFS = "cfg";
+    static final String CH_EVENTS = "events";
+    static final String CH_MONITOR = "status";
+    private static final int ONGOING_ID = 1;
+
+    private volatile boolean running;
+    private Thread worker;
+    private final Map<String, PState> states = new java.util.LinkedHashMap<>();
+
+    /** What we remember about one printer between polls. */
+    private static class PState {
+        String state;               // last print_stats.state
+        boolean sawFirstLayer, firstLayerSent;
+        int layer2Count;            // consecutive polls on layer >= 2 (filters out z-hops)
+        String metaFile;            // file whose metadata we have
+        double flh, lh;             // first layer height, layer height from Moonraker metadata
+        String status = "";         // line for the ongoing status notification
+        int progress = -1;          // 0..100 while printing
+        List<String> sensors;       // filament sensor object names (null = not discovered yet)
+        Map<String, Boolean> detected = new HashMap<>();
+    }
+
+    // ---------------------------------------------------------------- lifecycle
+
+    static void sync(Context ctx) {
+        JSONObject cfg = loadConfig(ctx);
+        boolean on = cfg != null && cfg.optJSONObject("notif") != null
+                && cfg.optJSONObject("notif").optBoolean("on")
+                && cfg.optJSONArray("printers") != null && cfg.optJSONArray("printers").length() > 0;
+        Intent i = new Intent(ctx, PrinterMonitorService.class);
+        if (on) {
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i); else ctx.startService(i);
+        } else ctx.stopService(i);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        createChannels(this);
+        Notification n = statusNotification();
+        if (Build.VERSION.SDK_INT >= 29) startForeground(ONGOING_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        else startForeground(ONGOING_ID, n);
+
+        if (!running) {
+            running = true;
+            worker = new Thread(this::loop, "printer-monitor");
+            worker.start();
+        }
+        return START_STICKY;
+    }
+
+    private String lastStatus = null;
+
+    /** Ongoing notification: one line per printer, progress bar for the printing one. */
+    private Notification statusNotification() {
+        List<String> lines = new ArrayList<>();
+        int prog = -1;
+        String title = null;
+        synchronized (states) {
+            for (PState st : states.values()) {
+                if (!st.status.isEmpty()) lines.add(st.status);
+                if (st.progress >= 0 && prog < 0) { prog = st.progress; title = st.status; }
+            }
+        }
+        if (title == null) title = lines.isEmpty() ? tr(this, "Connecting to printers…", "Kapcsolódás a nyomtatókhoz…") : lines.get(0);
+        Notification.Builder b = new Notification.Builder(this, CH_MONITOR)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentIntent(openApp(this))
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setOngoing(true);
+        if (lines.size() > 1) {
+            Notification.InboxStyle in = new Notification.InboxStyle();
+            for (String l : lines) in.addLine(l);
+            b.setStyle(in);
+        }
+        if (prog >= 0) b.setProgress(100, prog, false);
+        return b.build();
+    }
+
+    private void updateStatus() {
+        StringBuilder key = new StringBuilder();
+        synchronized (states) { for (PState st : states.values()) key.append(st.status).append(st.progress); }
+        if (key.toString().equals(lastStatus)) return;
+        lastStatus = key.toString();
+        getSystemService(NotificationManager.class).notify(ONGOING_ID, statusNotification());
+    }
+
+    static String fmtTime(long s) {
+        long h = s / 3600, m = (s % 3600) / 60;
+        return h > 0 ? h + "h " + m + "m" : m + "m";
+    }
+
+    @Override
+    public void onDestroy() {
+        running = false;
+        if (worker != null) worker.interrupt();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) { return null; }
+
+    // ---------------------------------------------------------------- polling
+
+    private void loop() {
+        while (running) {
+            boolean anyPrinting = false;
+            JSONObject cfg = loadConfig(this);
+            if (cfg == null) break;
+            JSONArray printers = cfg.optJSONArray("printers");
+            JSONObject notif = cfg.optJSONObject("notif");
+            if (printers == null || notif == null || !notif.optBoolean("on")) break;
+            java.util.Set<String> urls = new java.util.HashSet<>();
+            for (int i = 0; i < printers.length(); i++) urls.add(printers.optJSONObject(i).optString("url"));
+            synchronized (states) { states.keySet().retainAll(urls); } // forget removed printers
+
+            for (int i = 0; i < printers.length(); i++) {
+                JSONObject p = printers.optJSONObject(i);
+                if (p == null) continue;
+                try {
+                    if (check(p, notif)) anyPrinting = true;
+                } catch (Exception e) {
+                    PState st = states.get(p.optString("url"));
+                    if (st != null) {
+                        st.sensors = null; // rediscover after reconnect
+                        st.status = p.optString("name") + " · " + tr(this, "offline", "nem elérhető");
+                        st.progress = -1;
+                    }
+                }
+            }
+            updateStatus();
+            try { Thread.sleep(anyPrinting ? 5000 : 15000); } catch (InterruptedException e) { break; }
+        }
+        stopSelf();
+    }
+
+    /** Polls one printer, fires notifications. Returns true while it is printing. */
+    private boolean check(JSONObject p, JSONObject notif) throws Exception {
+        String base = p.optString("url");
+        PState st = states.get(base);
+        if (st == null) { st = new PState(); synchronized (states) { states.put(base, st); } }
+
+        if (st.sensors == null) {
+            JSONArray objs = getJson(base + "/printer/objects/list").getJSONObject("result").getJSONArray("objects");
+            st.sensors = new ArrayList<>();
+            for (int i = 0; i < objs.length(); i++) {
+                String o = objs.getString(i);
+                if (o.startsWith("filament_switch_sensor ") || o.startsWith("filament_motion_sensor ")) st.sensors.add(o);
+            }
+        }
+        StringBuilder q = new StringBuilder("print_stats&webhooks&virtual_sdcard&gcode_move");
+        for (String s : st.sensors) q.append('&').append(URLEncoder.encode(s, "UTF-8").replace("+", "%20"));
+        JSONObject d = getJson(base + "/printer/objects/query?" + q).getJSONObject("result").getJSONObject("status");
+
+        JSONObject ps = d.optJSONObject("print_stats");
+        String now = ps != null ? ps.optString("state", "standby") : "standby";
+        String wh = d.optJSONObject("webhooks") != null ? d.optJSONObject("webhooks").optString("state", "ready") : "ready";
+        if ("shutdown".equals(wh) || "error".equals(wh)) now = "error";
+        String file = ps != null ? ps.optString("filename", "") : "";
+        int layer = ps != null && ps.optJSONObject("info") != null ? ps.optJSONObject("info").optInt("current_layer", 0) : 0;
+        if (layer == 0 && !file.isEmpty() && ("printing".equals(now) || "paused".equals(now))) {
+            // No layer info from the slicer: work it out from Z and the file's layer heights.
+            if (!file.equals(st.metaFile)) {
+                try {
+                    JSONObject m = getJson(base + "/server/files/metadata?filename=" + URLEncoder.encode(file, "UTF-8").replace("+", "%20")).getJSONObject("result");
+                    st.flh = m.optDouble("first_layer_height", 0);
+                    st.lh = m.optDouble("layer_height", 0);
+                } catch (Exception e) { st.flh = 0; st.lh = 0; }
+                st.metaFile = file;
+            }
+            JSONObject gm = d.optJSONObject("gcode_move");
+            JSONArray pos = gm != null ? gm.optJSONArray("gcode_position") : null;
+            if (pos != null && st.flh > 0 && st.lh > 0) {
+                double z = pos.optDouble(2, 0);
+                layer = Math.max(1, (int) Math.ceil((z - st.flh) / st.lh + 1 - 1e-3));
+            }
+        }
+        double progress = d.optJSONObject("virtual_sdcard") != null ? d.optJSONObject("virtual_sdcard").optDouble("progress", 0) : 0;
+        double duration = ps != null ? ps.optDouble("print_duration", 0) : 0;
+        String prev = st.state;
+        String name = p.optString("name", base);
+
+        if (prev != null) {
+            boolean wasActive = "printing".equals(prev) || "paused".equals(prev);
+            if ("printing".equals(now) && !wasActive) { st.sawFirstLayer = false; st.firstLayerSent = false; }
+
+            if (wasActive && "complete".equals(now))
+                fire(p, notif, "done", name, tr(this, "Print done", "Nyomtatás kész"), file);
+            if ("printing".equals(prev) && "paused".equals(now))
+                fire(p, notif, "paused", name, tr(this, "Print paused", "Nyomtatás szüneteltetve"), file);
+            if (!"error".equals(prev) && "error".equals(now))
+                fire(p, notif, "error", name, tr(this, "Printer error", "Nyomtató hiba"), file);
+            if (wasActive && "cancelled".equals(now))
+                fire(p, notif, "error", name, tr(this, "Print cancelled", "Nyomtatás megszakítva"), file);
+        }
+
+        if ("printing".equals(now)) {
+            if (layer == 1) { st.sawFirstLayer = true; st.layer2Count = 0; }
+            if (layer >= 2) st.layer2Count++;
+            if (st.sawFirstLayer && st.layer2Count >= 2 && !st.firstLayerSent) {
+                st.firstLayerSent = true;
+                fire(p, notif, "first_layer", name, tr(this, "First layer done", "Első réteg kész"), file);
+            }
+        }
+
+        // status line for the ongoing notification
+        boolean active = "printing".equals(now) || "paused".equals(now);
+        if (active) {
+            int pct = (int) Math.round(progress * 100);
+            String eta = progress > 0.01 ? " · " + fmtTime((long) (duration / progress - duration)) + " " + tr(this, "left", "van hátra") : "";
+            String what = "paused".equals(now) ? tr(this, "Paused", "Szünetel") : tr(this, "Printing", "Nyomtat");
+            st.status = name + " · " + what + " " + pct + "%" + eta;
+            st.progress = pct;
+        } else {
+            String label;
+            switch (now) {
+                case "complete": label = tr(this, "Print done", "Kész"); break;
+                case "cancelled": label = tr(this, "Cancelled", "Megszakítva"); break;
+                case "error": label = tr(this, "Error", "Hiba"); break;
+                default: label = tr(this, "Ready", "Készenlét");
+            }
+            st.status = name + " · " + label;
+            st.progress = -1;
+        }
+
+        for (String s : st.sensors) {
+            JSONObject so = d.optJSONObject(s);
+            if (so == null || !so.optBoolean("enabled", true)) continue;
+            boolean det = so.optBoolean("filament_detected", true);
+            Boolean was = st.detected.get(s);
+            if (was != null && was && !det)
+                fire(p, notif, "runout", name, tr(this, "Filament runout", "Kifogyott a filament"), file);
+            st.detected.put(s, det);
+        }
+
+        st.state = now;
+        return "printing".equals(now) || "paused".equals(now);
+    }
+
+    private void fire(JSONObject p, JSONObject notif, String ev, String title, String text, String file) {
+        JSONObject e = notif.optJSONObject("ev") != null ? notif.optJSONObject("ev").optJSONObject(ev) : null;
+        if (e == null || !e.optBoolean("on")) return;
+        post(this, p, title + " – " + text, file, e.optBoolean("img"));
+    }
+
+    // ---------------------------------------------------------------- helpers (also used by the test button)
+
+    static void post(Context ctx, JSONObject p, String title, String text, boolean withImage) {
+        createChannels(ctx);
+        Notification.Builder b = new Notification.Builder(ctx, CH_EVENTS)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(ctx));
+        if (withImage) {
+            Bitmap bmp = snapshot(p);
+            if (bmp == null && text != null && text.startsWith("#test")) b.setContentText(tr(ctx, "No camera image – set the snapshot URL in the printer settings", "Nincs kamerakép – add meg a snapshot címet a nyomtató beállításaiban"));
+            else if (text != null && text.startsWith("#test")) b.setContentText(tr(ctx, "Notifications and camera image are working", "Az értesítés és a kamerakép működik"));
+            if (bmp != null) {
+                b.setLargeIcon(bmp);
+                b.setStyle(new Notification.BigPictureStyle().bigPicture(bmp).bigLargeIcon((Bitmap) null));
+            }
+        }
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        nm.notify((int) (System.currentTimeMillis() & 0x7fffffff), b.build());
+    }
+
+    /** Candidate snapshot URLs, best first. */
+    static List<String> snapshotUrls(JSONObject p) {
+        List<String> out = new ArrayList<>();
+        String base = p.optString("url");
+        String snap = p.optString("snap", "");
+        String cam = p.optString("cam", "none");
+        if (!snap.isEmpty()) { out.add(abs(base, snap)); return out; }
+        if ("go2rtc".equals(cam)) {
+            String u = abs(base, p.optString("camUrl", ""));
+            String src = p.optString("camSrc", "");
+            if (src.isEmpty()) src = "printer";
+            try { src = URLEncoder.encode(src, "UTF-8"); } catch (Exception ignored) { }
+            out.add(u.replace("/api/webrtc", "/api/frame.jpeg") + "?src=" + src);
+            return out;
+        }
+        // Ask Moonraker how the webcam is configured (works for Crowsnest, paxx12 U1 firmware, etc.)
+        try {
+            JSONArray cams = getJson(base + "/server/webcams/list").getJSONObject("result").getJSONArray("webcams");
+            for (int i = 0; i < cams.length(); i++) {
+                JSONObject c = cams.getJSONObject(i);
+                String su = c.optString("snapshot_url", "");
+                if (c.optBoolean("enabled", true) && !su.isEmpty()) out.add(abs(base, su));
+            }
+        } catch (Exception ignored) { }
+        out.add(base + "/webcam/snapshot.jpg");
+        out.add(base + "/webcam/?action=snapshot");
+        out.add(base + "/webcam/snapshot");
+        return out;
+    }
+
+    static String abs(String base, String u) {
+        if (u.startsWith("http")) return u.replace("://localhost", "://" + Uri_host(base)).replace("://127.0.0.1", "://" + Uri_host(base));
+        return base + (u.startsWith("/") ? "" : "/") + u;
+    }
+
+    static String Uri_host(String base) {
+        try { return new URL(base).getHost(); } catch (Exception e) { return "localhost"; }
+    }
+
+    static Bitmap snapshot(JSONObject p) {
+        for (String url : snapshotUrls(p)) {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(4000);
+                c.setReadTimeout(8000);
+                try (InputStream in = c.getInputStream()) {
+                    Bitmap b = BitmapFactory.decodeStream(in);
+                    if (b != null) return b;
+                } finally { c.disconnect(); }
+            } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    static JSONObject getJson(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(4000);
+        c.setReadTimeout(6000);
+        try (InputStream in = c.getInputStream()) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return new JSONObject(out.toString("UTF-8"));
+        } finally { c.disconnect(); }
+    }
+
+    static JSONObject loadConfig(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, MODE_PRIVATE);
+        try { return new JSONObject(sp.getString("json", "{}")); } catch (Exception e) { return null; }
+    }
+
+    static String tr(Context ctx, String en, String hu) {
+        JSONObject cfg = loadConfig(ctx);
+        return cfg != null && "hu".equals(cfg.optString("lang")) ? hu : en;
+    }
+
+    static PendingIntent openApp(Context ctx) {
+        Intent i = new Intent(ctx, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(ctx, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    static void createChannels(Context ctx) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel(CH_EVENTS,
+                tr(ctx, "Printer events", "Nyomtató események"), NotificationManager.IMPORTANCE_HIGH));
+        nm.deleteNotificationChannel("monitor"); // old channel from v1.1
+        NotificationChannel m = new NotificationChannel(CH_MONITOR,
+                tr(ctx, "Print status", "Nyomtatás állapota"), NotificationManager.IMPORTANCE_LOW);
+        m.setShowBadge(false);
+        nm.createNotificationChannel(m);
+    }
+}

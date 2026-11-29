@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: hotend + dot, white silhouette -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8,3h7v8.5h-7zM8.8,12.2h5.4v1.8h-5.4zM9.3,14.6h4.4l-2.2,3.6zM5,19.6h12v1.6h-12z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M19,2.5a2.8,2.8 0,1 1,0 5.6a2.8,2.8 0,1 1,0 -5.6z"/>
+</vector>

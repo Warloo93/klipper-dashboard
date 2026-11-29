@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hotend with notification dot (icon concept #6) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.72" android:scaleY="0.72" android:translateX="15" android:translateY="15">
+        <!-- heater block -->
+        <path android:fillColor="#ECF2EC" android:pathData="M38,22h20a4,4 0,0 1,4 4v22a4,4 0,0 1,-4 4h-20a4,4 0,0 1,-4 -4v-22a4,4 0,0 1,4 -4z"/>
+        <!-- heat break -->
+        <path android:fillColor="#C9D3CB" android:pathData="M38,52h20v8h-20z"/>
+        <!-- nozzle -->
+        <path android:fillColor="#161C18" android:pathData="M41,60h14l-7,12z"/>
+        <!-- printed line -->
+        <path android:fillColor="#161C18" android:pathData="M30,78h36a2,2 0,0 1,2 2v1a2,2 0,0 1,-2 2h-36a2,2 0,0 1,-2 -2v-1a2,2 0,0 1,2 -2z"/>
+        <!-- notification dot -->
+        <path android:fillColor="#E2B13C" android:pathData="M72,18a10,10 0,1 1,0 20a10,10 0,1 1,0 -20z"/>
+        <path android:fillColor="#161C18" android:pathData="M72,24a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z"/>
+    </group>
+</vector>

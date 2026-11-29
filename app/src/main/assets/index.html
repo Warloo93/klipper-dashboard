@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d2027">
+<title>Klipper Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shipped mobile printer-control app, calm and tactile
+   IDEA: Mobileraker-style dashboard cards, one card per printer subsystem
+   PICTURE: live WebRTC camera on top, red temperature cards with history waves
+   COLOUR and TYPE: slate #22262e, card #2b3039, heat red #d9443b, steel blue #7fa3cc, teal FAB; Open Sans
+   LAYOUT: app bar, scroll of cards, bottom nav, FAB */
+:root{--bg:#1d2027;--card:#2a2f38;--line:#353b46;--ink:#eef1f5;--dim:#9aa3b0;--red:#d9443b;--red2:#b8322b;--blue:#7fa3cc;--blue2:#5f86b3;--teal:#36b5a2;--amber:#f4b740;--ok:#3ec46d}
+:root{--bink:#14263a;--fink:#062a24;--head:var(--bg);--hink:var(--ink)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Open Sans",system-ui,sans-serif;overflow-x:clip;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+svg{display:block}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:10px 8px;background:var(--head);color:var(--hink);border-bottom:1px solid var(--line)}
+header h1{flex:1;font-size:19px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.ib:active{background:var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #3ec46d22}
+.dot.off{background:var(--red);box-shadow:0 0 0 4px #d9443b22}
+main{flex:1;padding:10px 10px 90px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:14px;padding:14px 16px;font-weight:600}
+.ch .t{flex:1}
+.ch .a{color:var(--blue);font-weight:600;font-size:14px;padding:6px 4px}
+.ico{width:24px;height:24px;flex:none}
+/* camera */
+.cam{position:relative;aspect-ratio:16/9;background:#0d0f13}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cam .tag{position:absolute;left:10px;top:10px;background:#000a;color:#fff;font-size:12px;padding:3px 8px;border-radius:20px;display:flex;gap:6px;align-items:center}
+.cam .tag i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:bl 1.4s infinite}
+.cam .fs{position:absolute;right:6px;bottom:6px;color:#fff;background:#0006}
+@keyframes bl{50%{opacity:.25}}
+/* status */
+.prog{padding:0 16px 16px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:8px;transition:width .6s}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
+.kv small{display:block;color:var(--dim);font-size:12px}
+.kv span{font-weight:600;white-space:nowrap}
+.file{color:var(--dim);font-size:13px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{display:flex;gap:8px;margin-top:12px}
+.pbtn button{flex:1;height:42px;border-radius:10px;background:var(--blue);color:var(--bink);font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center}
+.pbtn .stop{background:var(--red);color:#fff}
+/* temps */
+.temps{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 6px;scrollbar-width:none}
+.temps::-webkit-scrollbar{display:none}
+.tc{flex:0 0 calc(50% - 5px);scroll-snap-align:start;border-radius:14px;overflow:hidden;background:var(--blue)}
+.tc .top{position:relative;background:var(--red);padding:10px 12px 12px;color:var(--rink,#fff);min-height:92px}
+.tc.cold .top{background:#4a5160}
+.tc .top svg{position:absolute;inset:0;width:100%;height:100%}
+.tc .top>*:not(svg){position:relative}
+.tc .n{font-size:13px;opacity:.9}
+.tc .v{font-size:23px;font-weight:600;white-space:nowrap}
+.tc .g{font-size:13px;opacity:.9;white-space:nowrap}
+.tc .set.ro{display:grid;place-items:center;opacity:.6;font-size:13px}
+.tc .set{width:100%;height:44px;color:var(--bink);font-weight:600}
+.dots{display:flex;justify-content:center;gap:8px;padding:6px 0 14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+/* axis */
+.pill{background:var(--amber);color:#3a2800;font-size:13px;font-weight:700;border-radius:20px;padding:6px 12px;display:flex;gap:6px;align-items:center}
+.pads{display:grid;grid-template-columns:3fr 1fr;padding:4px 16px 8px;gap:10px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:8px;justify-content:center}
+.zpad{display:grid;grid-template-rows:repeat(3,52px);gap:8px;justify-content:center}
+.k{width:52px;height:52px;border-radius:10px;background:var(--blue);color:var(--bink);display:grid;place-items:center}
+.k:active,.set:active,.chip:active,.pbtn button:active{filter:brightness(1.18)}
+.steps{display:flex;gap:6px;padding:4px 16px 10px;justify-content:center}
+.steps button{flex:1;max-width:64px;height:36px;border-radius:18px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--dim)}
+.steps button.on{background:var(--blue);border-color:var(--blue);color:var(--bink)}
+.pos{display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr));align-items:center;text-align:center;padding:4px 16px 10px}
+.pos small{display:block;color:var(--dim);font-size:13px}
+.pos span{font-weight:600;font-variant-numeric:tabular-nums}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 14px}
+.chip{height:44px;border-radius:8px;background:var(--blue);color:var(--bink);font-weight:600;font-size:13px;display:flex;gap:5px;align-items:center;justify-content:center;white-space:nowrap}
+/* control tab */
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.row label{flex:1}
+.row output{width:48px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.adj{padding:4px 14px 12px}
+.al{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px}
+.av{min-width:84px;height:40px;border-radius:20px;background:var(--line);font-size:18px;font-variant-numeric:tabular-nums}
+.ab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ab button{height:44px;border-radius:8px;background:var(--blue);color:var(--bink);font-weight:700;font-size:14px;white-space:nowrap}
+.ab button.neg{background:var(--line);color:var(--ink)}
+.ab button:active,.av:active{filter:brightness(1.18)}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.macros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px 14px}
+.macros button{height:44px;border-radius:8px;background:var(--line);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.ext{display:flex;gap:8px;padding:0 14px 14px}
+.ext button{flex:1;height:44px;border-radius:8px;background:var(--blue);color:var(--bink);font-weight:600}
+.ext select{flex:1;height:44px;border-radius:8px;background:var(--line);color:var(--ink);border:0;font:inherit;padding:0 8px}
+.console{margin:0 14px 14px;background:#12151a;color:#b9c4d0;border-radius:8px;padding:8px 10px;font:12px/1.5 ui-monospace,monospace;height:120px;overflow-y:auto;user-select:text}
+.gc{display:flex;gap:8px;padding:0 14px 14px}
+.gc input{flex:1;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px ui-monospace,monospace;padding:0 10px}
+.gc button{width:56px;border-radius:8px;background:var(--teal);color:var(--fink);font-weight:700}
+/* nav + fab */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;height:62px;display:grid;place-items:center;color:var(--dim)}
+nav button.on{color:var(--ink)}
+nav button span{font-size:11px;margin-top:-6px}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:78px;width:58px;height:58px;border-radius:50%;background:var(--teal);color:var(--fink);display:grid;place-items:center;box-shadow:0 6px 16px #0007;z-index:6}
+.hide{display:none!important}
+/* sheets & drawer */
+.scrim{position:fixed;inset:0;background:#0008;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px 24px}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.sheet .big{font-size:40px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pre button{height:40px;padding:0 14px;border-radius:20px;background:var(--line);font-weight:600}
+.act{display:flex;gap:10px;margin-top:14px}
+.act button{flex:1;height:46px;border-radius:10px;font-weight:700;background:var(--line)}
+.act .p{background:var(--blue);color:var(--bink)}
+.act .d{background:var(--red);color:#fff}
+.drawer{position:fixed;inset:0 auto 0 0;width:min(84vw,320px);background:var(--card);z-index:11;padding:18px 0;display:flex;flex-direction:column}
+.drawer h2{font-size:14px;color:var(--dim);margin:6px 18px 8px;font-weight:600}
+.pr{display:flex;align-items:center;gap:12px;padding:12px 18px;text-align:left;width:100%}
+.prw{display:flex;align-items:center;padding-right:8px}.prw.on{background:var(--line)}.prw .pr{flex:1}
+.cfg{color:var(--dim);width:40px;height:40px}
+.add{color:var(--blue)}
+a.pr{color:inherit;text-decoration:none}.kofi svg{color:#ff5e5b}
+.lbl{margin:14px 0 6px;color:var(--dim);font-size:14px}.lbl small{font-size:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{height:46px;border-radius:10px;background:var(--line);font-weight:600;display:flex;gap:8px;align-items:center;justify-content:center}
+.seg3{grid-template-columns:1fr 1fr}.seg3 button{font-size:13px;padding:0 4px}
+.seg button.on{background:var(--blue);color:var(--bink)}
+.crow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.crow input{width:52px;height:36px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.crow input::-webkit-color-swatch-wrapper{padding:2px}.crow input::-webkit-color-swatch{border-radius:8px;border:1px solid var(--line)}
+.sheet{max-height:92vh;overflow-y:auto}.sheet .field{margin:10px 0}
+.pr small{display:block;color:var(--dim)}
+.field{display:block;margin:10px 18px}
+.field span{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.field input,.field select{width:100%;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Open Sans",sans-serif;padding:0 10px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 18px 8px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--dim);padding:4px 0}
+.sw i{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:block;overflow:hidden;background:conic-gradient(var(--a) 0 120deg,var(--b) 0 240deg,var(--c) 0)}
+.sw button.on i{border-color:var(--ink);box-shadow:0 0 0 2px var(--teal)}
+.sw button.on{color:var(--ink)}
+.off-card{display:none!important}
+.pbtn.hide{display:none}
+.tc .top.tap{cursor:pointer}
+.tc .top>.badge{position:absolute;right:8px;top:8px;background:#0003;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+.hl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hl .nm{flex:1}.hl .nm small{display:block;color:var(--dim);font-size:12px}
+.hl .tv{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.hl .tv small{display:block;color:var(--dim);font-weight:400;font-size:12px}
+.hl button{height:40px;padding:0 14px;border-radius:8px;background:var(--blue);color:var(--bink);font-weight:600}
+.hl.act .nm{color:var(--blue);font-weight:700}
+.objmap{position:relative;margin:0 14px;height:min(300px,calc(100vw - 48px));background:var(--bg);border-radius:10px;overflow:hidden}
+.objmap svg{position:absolute;inset:0;width:100%;height:100%}
+.objmap .o{fill:var(--blue);fill-opacity:.35;stroke:var(--blue);stroke-width:1.5;cursor:pointer}
+.objmap .o.cur{fill:var(--teal);fill-opacity:.6;stroke:var(--teal)}
+.objmap .o.ex{fill:var(--dim);fill-opacity:.15;stroke:var(--dim);stroke-dasharray:4 3;cursor:default}
+.objtog{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);margin:8px 14px 12px;height:44px;padding:0 12px;border-radius:10px;background:var(--line);font-weight:600;font-size:14px}
+.objtog svg{transition:transform .2s;transform:rotate(180deg)}.objtog.open svg{transform:none}
+.objlist{display:flex;flex-direction:column;padding:0 14px 14px}
+.objlist button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.objlist button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.objlist button small{color:var(--dim);white-space:nowrap}
+.objlist button.ex span:first-child{text-decoration:line-through;color:var(--dim)}
+.objlist button.cur small{color:var(--teal);font-weight:700}
+.lay{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lay .nm{flex:1;font-size:15px}.lay.dis .nm{color:var(--dim)}
+.lay .ib{width:38px;height:38px;background:var(--line);border-radius:8px}
+.lay .ib:disabled{opacity:.3}
+.sw2{position:relative;width:46px;height:28px;flex:none;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:14px;cursor:pointer;transition:background .2s;margin:0}
+.sw2::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:transform .2s,background .2s}
+.sw2:checked{background:var(--blue)}.sw2:checked::after{transform:translateX(18px);background:var(--bink)}
+.nrow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.nrow small{display:block;color:var(--dim);font-size:12px}
+.nhead{display:grid;grid-template-columns:1fr 46px 46px;gap:14px;color:var(--dim);font-size:12px;text-align:center;padding-top:6px}
+.nhead span:first-child{text-align:left}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;pointer-events:none;transition:opacity .3s}
+.demo{font-size:12px;color:var(--dim);text-align:center}
+@media(prefers-reduced-motion:reduce){.cam .tag i{animation:none}.bar b{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.5V19a1 1 0 0 0 1 1h1v2h2v-2h2v2h2v-2h1a1 1 0 0 0 1-1v-3.5c1.8-1.1 3-2.9 3-5.5a8 8 0 0 0-8-8Zm-3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm6 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4M6 8h5M6 11h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-axis" viewBox="0 0 24 24"><path d="M12 3v10M12 13l-7 6M12 13l7 6M9 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V3.5a1.5 1.5 0 0 1 3 0V10m0-5a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3 15.5a1.6 1.6 0 0 1 2.4-2L7 15M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-dash" viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9c0 2.3.9 4.4 2.3 6h13.4A9 9 0 0 0 12 4Zm0 2.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM7 9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm10 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-1.3 1.6-2.4 4.1a2 2 0 1 1-1.6-1l3.2-3.5ZM5.5 13.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm13 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="currentColor"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 3v7M6 14v7M12 3v3M12 10v11M18 3v11M18 18v3M3 12h6M9 8h6M15 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 10c0-4 1-7 4-7 2 0 2.5 3-1 5M14 12c4 0 7 1 7 4 0 2-3 2.5-5-1M12 14c0 4-1 7-4 7-2 0-2.5-3 1-5M10 12c-4 0-7-1-7-4 0-2 3-2.5 5 1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-qgl" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 6h7M8.5 18h7M6 8.5v7M18 8.5v7" stroke="currentColor" stroke-width="1.8"/></symbol>
+ <symbol id="i-mesh" viewBox="0 0 24 24"><path d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4zM10 10h4v4h-4z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+ <symbol id="i-moff" viewBox="0 0 24 24"><path d="M4 4l16 16M9 5h8l-2 6M7 9 5 19h6l1-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-printer" viewBox="0 0 24 24"><path d="M4 3h16v4H4zM6 7v10h12V7M9 17v4h6v-4M10 11h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 15.5s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.8-3 3.6-3 3.6Z" fill="currentColor"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app">
+ <header>
+  <button class="ib" id="menuBtn" aria-label="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+  <h1 id="title">Centauri Carbon – Dashboard</h1>
+  <i class="dot" id="conn" title="Connection"></i>
+  <button class="ib" id="estop" aria-label="Emergency stop" style="color:var(--estop,var(--red))"><svg class="ico" style="width:28px;height:28px"><use href="#i-skull"/></svg></button>
+ </header>
+
+ <main id="tab-dash">
+  <section class="card" data-card="camera">
+   <div class="cam" id="cam">
+    <canvas id="demoCam"></canvas>
+    <video id="video" autoplay muted playsinline class="hide"></video>
+    <div class="tag"><i></i><span id="camTag">WebRTC · demo</span></div>
+    <button class="ib fs" id="fsBtn" aria-label="Fullscreen"><svg class="ico"><use href="#i-full"/></svg></button>
+   </div>
+  </section>
+
+  <section class="card" data-card="status">
+   <div class="ch"><svg class="ico"><use href="#i-screen"/></svg><span class="t" id="state">Printing</span><span class="a" id="pct">0%</span></div>
+   <div class="prog" id="progBox">
+    <p class="file" id="file">—</p>
+    <div class="bar"><b id="bar" style="width:0"></b></div>
+    <div class="kv">
+     <div><small>Elapsed</small><span id="el">—</span></div>
+     <div><small>Remaining</small><span id="eta">—</span></div>
+     <div><small>Layer</small><span id="layer">—</span></div>
+    </div>
+    <div class="pbtn">
+     <button id="pauseBtn"><svg class="ico"><use href="#i-pause"/></svg><span>Pause</span></button>
+     <button class="stop" id="cancelBtn"><svg class="ico"><use href="#i-stop"/></svg>Stop</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="card" data-card="temps">
+   <div class="ch"><svg class="ico" style="color:#f0683c"><use href="#i-fire"/></svg><span class="t">Temperatures</span><button class="a" id="presetBtn">Presets</button></div>
+   <div class="temps" id="temps"></div>
+   <div class="dots" id="tdots"></div>
+  </section>
+
+  <section class="card" data-card="objects">
+   <div class="ch"><svg class="ico"><use href="#i-mesh"/></svg><span class="t">Exclude objects</span><span class="a" id="objCount"></span></div>
+   <div class="objmap"><svg id="objSvg"></svg></div>
+   <button class="objtog" id="objTog"><span id="objTogT">Object list</span><svg class="ico" id="objTogI" style="width:18px"><use href="#i-up"/></svg></button>
+   <div class="objlist hide" id="objList"></div>
+  </section>
+
+  <section class="card" data-card="axis">
+   <div class="ch"><svg class="ico"><use href="#i-axis"/></svg><span class="t">Move axis</span><span class="pill" id="homed"><svg class="ico" style="width:16px;height:16px"><use href="#i-home"/></svg><span>NONE</span></span></div>
+   <div class="pads">
+    <div class="pad">
+     <span></span><button class="k" data-mv="Y,1" aria-label="Y+"><svg class="ico"><use href="#i-up"/></svg></button><span></span>
+     <button class="k" data-mv="X,-1" aria-label="X-"><svg class="ico" style="transform:rotate(-90deg)"><use href="#i-up"/></svg></button>
+     <button class="k" data-home="X Y" aria-label="XY home"><svg class="ico"><use href="#i-home"/></svg></button>
+     <button class="k" data-mv="X,1" aria-label="X+"><svg class="ico" style="transform:rotate(90deg)"><use href="#i-up"/></svg></button>
+     <span></span><button class="k" data-mv="Y,-1" aria-label="Y-"><svg class="ico" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button><span></span>
+    </div>
+    <div class="zpad">
+     <button class="k" data-mv="Z,1" aria-label="Z+"><svg class="ico"><use href="#i-up"/></svg></button>
+     <button class="k" data-home="Z" aria-label="Z home"><svg class="ico"><use href="#i-home"/></svg></button>
+     <button class="k" data-mv="Z,-1" aria-label="Z-"><svg class="ico" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button>
+    </div>
+   </div>
+   <div class="steps" id="steps"></div>
+   <div class="pos">
+    <svg class="ico" style="color:var(--dim)"><use href="#i-axis"/></svg>
+    <div><small>X</small><span id="px">0.00</span></div>
+    <div><small>Y</small><span id="py">0.00</span></div>
+    <div><small>Z</small><span id="pz">0.00</span></div>
+   </div>
+   <div class="chips">
+    <button class="chip" data-gc="G28"><svg class="ico" style="width:18px"><use href="#i-home"/></svg>ALL</button>
+    <button class="chip" data-gc="QUAD_GANTRY_LEVEL"><svg class="ico" style="width:18px"><use href="#i-qgl"/></svg>QGL</button>
+    <button class="chip" data-gc="BED_MESH_CALIBRATE"><svg class="ico" style="width:18px"><use href="#i-mesh"/></svg>MESH</button>
+    <button class="chip" data-gc="M84"><svg class="ico" style="width:18px"><use href="#i-moff"/></svg>M84</button>
+   </div>
+  </section>
+ </main>
+
+ <main id="tab-ctrl" class="hide">
+  <section class="card" data-card="fans">
+   <div class="ch"><svg class="ico"><use href="#i-fan"/></svg><span class="t">Fans</span></div>
+   <div id="fans"></div>
+  </section>
+  <section class="card" data-card="speed">
+   <div class="ch"><svg class="ico"><use href="#i-sliders"/></svg><span class="t">Speed &amp; flow</span></div>
+   <div class="adj" data-k="speed"><div class="al"><span>Speed</span><button class="av" data-reset="speed" aria-label="Reset to 100%"><b id="spdO">100%</b></button></div>
+    <div class="ab"></div></div>
+   <div class="adj" data-k="flow"><div class="al"><span>Flow</span><button class="av" data-reset="flow" aria-label="Reset to 100%"><b id="flwO">100%</b></button></div>
+    <div class="ab"></div></div>
+   <p class="demo" style="margin:0 0 12px">Tap the value to reset to 100%.</p>
+  </section>
+  <section class="card" data-card="extruder">
+   <div class="ch"><svg class="ico"><use href="#i-fire"/></svg><span class="t">Extruder</span></div>
+   <div class="ext">
+    <select id="extLen" aria-label="Length"><option>1</option><option>5</option><option selected>10</option><option>25</option><option>50</option></select>
+    <button data-ext="-1">Retract</button><button data-ext="1">Extrude</button>
+   </div>
+  </section>
+  <section class="card" data-card="macros">
+   <div class="ch"><svg class="ico"><use href="#i-code"/></svg><span class="t">Macros</span></div>
+   <div class="macros" id="macros"></div>
+  </section>
+  <section class="card" data-card="console">
+   <div class="ch"><svg class="ico"><use href="#i-code"/></svg><span class="t">Console</span></div>
+   <div class="console" id="console"></div>
+   <form class="gc" id="gcForm"><input id="gcIn" placeholder="G-code…" autocomplete="off" autocapitalize="characters"><button>Send</button></form>
+  </section>
+ </main>
+
+ <p class="demo" id="demoNote" style="margin:-80px 0 90px">Demo data – the app shows your real printer data.</p>
+ <button class="fab hide" id="fab" aria-label="Quick menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+ <nav>
+  <button class="on" data-tab="dash" aria-label="Dashboard"><svg class="ico" style="width:28px;height:28px"><use href="#i-dash"/></svg></button>
+  <button data-tab="ctrl" aria-label="Control"><svg class="ico" style="width:28px;height:28px"><use href="#i-sliders"/></svg></button>
+ </nav>
+</div>
+
+<div id="overlay"></div>
+<div class="toast" id="toast" style="opacity:0"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+// ---- i18n ----
+const I18N={hu:{"Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista"}};
+const LANGSET=store.get('lang','auto')==='en'?'en':'auto';
+const LANG=LANGSET!=='auto'?LANGSET:((window.KlipperBridge?.lang?.()||navigator.language||'en').toLowerCase().startsWith('hu')?'hu':'en');
+document.documentElement.lang=LANG;
+const t=k=>(I18N[LANG]&&I18N[LANG][k])||k;
+function trNode(root){if(LANG==='en')return;const d=I18N[LANG];
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const k=n.nodeValue.trim();if(k&&d[k])n.nodeValue=n.nodeValue.replace(k,d[k])}
+ if(root.querySelectorAll)for(const el of [root,...root.querySelectorAll('[aria-label],[placeholder],[title]')])for(const a of ['aria-label','placeholder','title']){const v=el.getAttribute?.(a);if(v&&d[v])el.setAttribute(a,d[v])}}
+trNode(document.body);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)n.nodeType===1?trNode(n):n.nodeType===3&&n.parentNode&&trNode(n.parentNode)}).observe(document.body,{childList:true,subtree:true});
+
+// ---- themes ----
+const THEMES={
+ erdo:{n:'Forest',a:{red:'#e2683c',blue:'#8fc79a',teal:'#e2b13c'},al:{blue:'#6fb07c'},
+  dark:{bg:'#161c18',card:'#212a24',line:'#2f3a32',ink:'#ecf2ec',dim:'#9aab9e'},light:{bg:'#eef3ee',card:'#ffffff',line:'#d9e3db',ink:'#161c18',dim:'#5d6e61'}},
+ grafit:{n:'Graphite',a:{red:'#d9443b',blue:'#7fa3cc',teal:'#36b5a2'},al:{blue:'#5f8fc4'},
+  dark:{bg:'#1d2027',card:'#2a2f38',line:'#353b46',ink:'#eef1f5',dim:'#9aa3b0'},light:{bg:'#eceff3',card:'#ffffff',line:'#dde2e8',ink:'#1d2027',dim:'#5f6b7a'}},
+ piros:{n:'Red',a:{red:'#e0473c',blue:'#e0473c',teal:'#e0473c'},
+  dark:{bg:'#1e1a1a',card:'#2b2424',line:'#3a3030',ink:'#f5eeee',dim:'#a99a9a'},light:{bg:'#f4f1f1',card:'#ffffff',line:'#e6dede',ink:'#221a1a',dim:'#6e6262'}},
+ oled:{n:'OLED',a:{red:'#ff5a1f',blue:'#ff9e40',teal:'#ff9e40'},al:{blue:'#f28a22'},
+  dark:{bg:'#000000',card:'#111214',line:'#24262a',ink:'#f2f2f2',dim:'#8d9096'},light:{bg:'#ffffff',card:'#f3f3f3',line:'#e3e3e3',ink:'#111111',dim:'#666a70'}},
+ ocean:{n:'Ocean',a:{red:'#ef5b6b',blue:'#4cc3e6',teal:'#4cc3e6'},al:{blue:'#2aa6cf',teal:'#2aa6cf'},
+  dark:{bg:'#0e1a2b',card:'#16263c',line:'#22354f',ink:'#e8f1fb',dim:'#8ea4bf'},light:{bg:'#eaf2fa',card:'#ffffff',line:'#d6e2ee',ink:'#0e1a2b',dim:'#5a6f86'}}};
+const CUSTOM=[['bg','Background'],['card','Cards'],['ink','Text'],['red','Heater cards'],['blue','Buttons'],['teal','Accent (quick button)']];
+let theme=store.get('theme','erdo'),mode=store.get('mode','dark'),custom=store.get('custom',{dark:{},light:{}});
+if(!THEMES[theme])theme='erdo';
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const onInk=h=>lum(h)>.55?'#10161a':'#ffffff';
+function palette(){const t=THEMES[theme];return{...t[mode],...t.a,...(mode==='light'?t.al||{}:{}),...(custom[mode]||{})}}
+function applyTheme(){const c=palette(),r=document.documentElement.style;
+ for(const v of ['bg','card','line','ink','dim','red','blue','teal'])r.setProperty('--'+v,c[v]);
+ r.setProperty('--bink',onInk(c.blue));r.setProperty('--fink',onInk(c.teal));r.setProperty('--head',c.bg);r.setProperty('--hink',c.ink);r.setProperty('--estop',c.red);r.setProperty('--rink',onInk(c.red));
+ document.documentElement.style.colorScheme=mode;
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg);
+ window.KlipperBridge?.setBarColor?.(c.bg,mode==='light');
+ store.set('theme',theme);store.set('mode',mode);store.set('custom',custom)}
+applyTheme();
+const KOFI='https://ko-fi.com/warloo93'; // ← put your Ko-fi page here
+
+// ---- config ----
+const DEMO=!window.KlipperBridge && (location.protocol!=='file:'); // in the Android app real mode is on
+let printers=store.get('printers',DEMO?[
+ {name:'Centauri Carbon',url:'http://192.168.1.40',cam:'camera-streamer',camUrl:'/webcam/webrtc',camSrc:''},
+ {name:'Snapmaker U1',url:'http://192.168.1.151',cam:'camera-streamer',camUrl:'/webcam/webrtc',camSrc:''}
+]:[]);
+let cur=Math.min(store.get('cur',0),Math.max(0,printers.length-1));
+let step=store.get('step',10);
+
+// ---- state ----
+const S={state:'standby',file:'',progress:0,elapsed:0,layer:[0,0],pos:[0,0,0],homed:'',speed:100,flow:100,heaters:{},fans:{},macros:[],log:[],
+ extruders:[],tool:'extruder',objects:[],excluded:[],curObj:null,bed:[0,0,250,250],hasExclude:false};
+if(DEMO){Object.assign(S,{state:'printing',file:'CANVAS_benchy_PLA_0.2mm.gcode',progress:.37,elapsed:2780,layer:[42,120],pos:[128.4,131.2,8.4],homed:'xyz',
+ heaters:{extruder:{n:'Hotend',t:219.6,g:220,h:[]},extruder1:{n:'Hotend',t:170.2,g:170,h:[]},extruder2:{n:'Hotend',t:24.5,g:0,h:[]},extruder3:{n:'Hotend',t:24.1,g:0,h:[]},
+  heater_bed:{n:'Bed',t:60.2,g:60,h:[]},'heater_generic chamber':{n:'Chamber',t:34.8,g:0,h:[]}},
+ extruders:['extruder','extruder1','extruder2','extruder3'],tool:'extruder',hasExclude:true,bed:[0,0,270,270],curObj:'BENCHY_1',excluded:['CALIB_CUBE'],
+ objects:[{name:'BENCHY_1',polygon:[[60,60],[120,60],[120,95],[60,95]]},{name:'BENCHY_2',polygon:[[150,60],[210,60],[210,95],[150,95]]},
+  {name:'CALIB_CUBE',polygon:[[70,160],[100,160],[100,190],[70,190]]},{name:'CLIP',polygon:[[150,150],[215,150],[215,170],[150,170]]}],
+ fans:{fan:{n:'Part cooling',v:.8},'fan_generic aux':{n:'Aux fan',v:.35},'fan_generic chamber':{n:'Chamber fan',v:0}},
+ macros:['PRINT_START','PRINT_END','LOAD_FILAMENT','UNLOAD_FILAMENT','PURGE_LINE','CLEAN_NOZZLE','SCREWS_TILT_CALCULATE','PID_HOTEND']});
+ for(const h of Object.values(S.heaters))for(let i=0;i<40;i++)h.h.push(h.t+(Math.sin(i/3)*1.2));}
+
+// ---- Moonraker ----
+const api=async(path,opt={})=>{const r=await fetch(printers[cur].url+path,opt);if(!r.ok)throw new Error(r.status);return r.json()};
+const gcode=async g=>{log('> '+g);if(DEMO){demoGcode(g);return}
+ try{await api('/printer/gcode/script?script='+encodeURIComponent(g),{method:'POST'})}catch(e){toast(t('Error')+': '+e.message)}};
+const cap=x=>x.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+let OBJ='',discovered=false;
+// layer: from slicer info if present, otherwise from Z height and file metadata (like Mainsail)
+function layerOf(ps,z){const cur=ps.info?.current_layer,tot=ps.info?.total_layer;if(cur!=null&&tot)return[cur,tot];
+ const m=S.meta;if(!m||!m.first_layer_height||!m.layer_height||z==null||!['printing','paused'].includes(ps.state))return[0,0];
+ const total=m.object_height?Math.ceil((m.object_height-m.first_layer_height)/m.layer_height)+1:0;
+ const c=Math.max(1,Math.ceil((z-m.first_layer_height)/m.layer_height+1-1e-3));return[total?Math.min(c,total):c,total]}
+async function discover(){ // read what this printer has: heaters, sensors, fans, macros
+ const objs=(await api('/printer/objects/list')).result.objects;
+ S.heaters={};S.fans={};
+ S.extruders=objs.filter(o=>/^extruder\d*$/.test(o)).sort((a,b)=>(+a.slice(8)||0)-(+b.slice(8)||0));
+ for(const e of S.extruders)S.heaters[e]={n:'Hotend',t:0,g:0,h:[]};
+ S.hasExclude=objs.includes('exclude_object');
+ S.runout=objs.filter(o=>/^filament_(switch|motion)_sensor /.test(o));
+ if(objs.includes('heater_bed'))S.heaters.heater_bed={n:'Bed',t:0,g:0,h:[]};
+ for(const o of objs){const m=o.match(/^(heater_generic|temperature_sensor) (.+)$/);if(m)S.heaters[o]={n:cap(m[2]),t:0,g:0,h:[],ro:m[1]==='temperature_sensor'}}
+ if(objs.includes('fan'))S.fans.fan={n:'Part cooling',v:0};
+ for(const o of objs){const m=o.match(/^fan_generic (.+)$/);if(m)S.fans[o]={n:cap(m[1]),v:0}}
+ S.macros=objs.filter(o=>/^gcode_macro [^_]/.test(o)).map(o=>o.slice(12).toUpperCase()).sort();
+ OBJ=['print_stats','virtual_sdcard','toolhead','gcode_move',...(S.hasExclude?['exclude_object']:[]),...Object.keys(S.heaters),...Object.keys(S.fans)].map(encodeURIComponent).join('&');
+ renderMacros();discovered=true}
+async function poll(){
+ if(DEMO){demoTick();render();return}
+ if(!printers.length)return;
+ try{
+  if(!discovered)await discover();
+  const d=(await api('/printer/objects/query?'+OBJ)).result.status;
+  const ps=d.print_stats||{};S.state=ps.state||'standby';S.file=ps.filename||'';S.elapsed=ps.print_duration||0;
+  S.progress=d.virtual_sdcard?.progress||0;
+  if(S.file&&S.file!==S.metaFile){S.metaFile=S.file;S.meta=null;api('/server/files/metadata?filename='+encodeURIComponent(S.file)).then(r=>S.meta=r.result).catch(()=>{})}
+  S.layer=layerOf(ps,d.gcode_move?.gcode_position?.[2]);
+  S.pos=(d.gcode_move?.gcode_position||[0,0,0]).slice(0,3);S.homed=d.toolhead?.homed_axes||'';
+  if(d.toolhead){S.tool=d.toolhead.extruder||'extruder';const mn=d.toolhead.axis_minimum,mx=d.toolhead.axis_maximum;if(mn&&mx)S.bed=[mn[0],mn[1],mx[0],mx[1]]}
+  if(d.exclude_object){S.objects=d.exclude_object.objects||[];S.excluded=d.exclude_object.excluded_objects||[];S.curObj=d.exclude_object.current_object}
+  S.speed=Math.round((d.gcode_move?.speed_factor||1)*100);S.flow=Math.round((d.gcode_move?.extrude_factor||1)*100);
+  for(const k in S.heaters)if(d[k]){const h=S.heaters[k];h.t=d[k].temperature;h.g=d[k].target||0;h.h.push(h.t);h.h.length>40&&h.h.shift();if(h.h.length<2)h.h.push(h.t)}
+  for(const k in S.fans)if(d[k])S.fans[k].v=d[k].speed;
+  $('#conn').classList.remove('off');
+ }catch(e){$('#conn').classList.add('off');discovered=false}
+ render();
+}
+
+// ---- WebRTC camera ----
+let pc;
+async function startCam(){
+ const p=printers[cur],v=$('#video');clearTimeout(startCam.r);
+ $('#cam').parentNode.classList.toggle('hide',!DEMO&&(!p||p.cam==='none'));
+ if(DEMO||!p||p.cam==='none'){pc?.close();pc=null;return}
+ pc?.close();v.classList.add('hide');$('#demoCam').classList.remove('hide');$('#camTag').textContent='WebRTC …';
+ pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});const me=pc;
+ pc.onconnectionstatechange=()=>{if(me===pc&&['failed','disconnected'].includes(pc.connectionState)){$('#camTag').textContent='Camera error';startCam.r=setTimeout(startCam,4000)}};
+ pc.ontrack=e=>{v.srcObject=e.streams[0];v.classList.remove('hide');$('#demoCam').classList.add('hide');$('#camTag').textContent='WebRTC · live'};
+ const base=p.camUrl.startsWith('http')?p.camUrl:p.url+p.camUrl;
+ try{
+  if(p.cam==='go2rtc'){ // go2rtc: POST offer SDP, get answer SDP
+   pc.addTransceiver('video',{direction:'recvonly'});
+   const o=await pc.createOffer();await pc.setLocalDescription(o);
+   const r=await fetch(base+'?src='+encodeURIComponent(p.camSrc||'printer'),{method:'POST',body:o.sdp});
+   await pc.setRemoteDescription({type:'answer',sdp:await r.text()});
+  }else{ // camera-streamer (crowsnest): server sends offer
+   const post=b=>fetch(base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+   const off=await post({type:'request',res:''});
+   if(off.iceServers)pc.setConfiguration({iceServers:off.iceServers});
+   pc.onicecandidate=e=>e.candidate&&post({type:'remote_candidate',id:off.id,candidates:[e.candidate]});
+   await pc.setRemoteDescription(off);const a=await pc.createAnswer();await pc.setLocalDescription(a);
+   await post({type:'answer',id:off.id,sdp:a.sdp});
+  }
+ }catch(e){$('#camTag').textContent='Camera error';startCam.r=setTimeout(startCam,5000)}
+}
+// demo camera picture
+const cv=$('#demoCam'),cx=cv.getContext('2d');let ct=0;
+function drawCam(){
+ const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio;if(!W)return;
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b2f36');g.addColorStop(1,'#14161a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='#1d2a3a';cx.beginPath();cx.moveTo(W*.1,H*.92);cx.lineTo(W*.9,H*.92);cx.lineTo(W*.75,H*.62);cx.lineTo(W*.25,H*.62);cx.fill();
+ cx.strokeStyle='#ffffff14';for(let i=0;i<9;i++){cx.beginPath();cx.moveTo(W*(.25+i*.0625),H*.62);cx.lineTo(W*(.1+i*.1),H*.92);cx.stroke()}
+ const hgt=H*.18*Math.min(1,S.progress*1.2);cx.fillStyle='#e8a33a';cx.beginPath();cx.ellipse(W*.5,H*.8,W*.07,H*.03,0,0,7);cx.fill();cx.fillRect(W*.43,H*.8-hgt,W*.14,hgt);
+ cx.fillStyle='#f2b85a';cx.beginPath();cx.ellipse(W*.5,H*.8-hgt,W*.07,H*.03,0,0,7);cx.fill();
+ const hx=W*(.5+Math.sin(ct/9)*.06),hy=H*.8-hgt-H*.05;cx.fillStyle='#555c66';cx.fillRect(hx-W*.06,hy-H*.2,W*.12,H*.16);cx.fillStyle='#c9ced6';cx.beginPath();cx.moveTo(hx-W*.015,hy-H*.04);cx.lineTo(hx+W*.015,hy-H*.04);cx.lineTo(hx,hy);cx.fill();
+ cx.fillStyle='#3a404a';cx.fillRect(0,hy-H*.16,W,H*.04);
+ cx.fillStyle='#fff9';cx.font=`${12*devicePixelRatio}px monospace`;cx.fillText(new Date().toLocaleTimeString(LANG,{hour12:false}),W-90*devicePixelRatio,H-10*devicePixelRatio);
+}
+
+// ---- render ----
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m ${s%60}s`};
+const stName={printing:'Printing',paused:'Paused',standby:'Standby',complete:'Complete',cancelled:'Cancelled',error:'Error'};
+function wave(h,w=200,ht=92){const mn=Math.min(...h)-2,mx=Math.max(...h)+2;const pts=h.map((v,i)=>`${(i/(h.length-1)*w).toFixed(1)},${(ht-(v-mn)/(mx-mn)*ht*.55-ht*.1).toFixed(1)}`).join(' ');
+ return `<svg viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none"><polygon points="0,0 ${pts} ${w},0" fill="#00000022"/></svg>`}
+function render(){
+ const active=['printing','paused'].includes(S.state);
+ $('#state').textContent=stName[S.state]||S.state;
+ $('#progBox').classList.toggle('hide',!active&&S.state!=='complete');
+ $('#pct').textContent=active?Math.round(S.progress*100)+'%':'';
+ $('#file').textContent=S.file;$('#bar').style.width=S.progress*100+'%';
+ $('#el').textContent=fmt(S.elapsed);$('#eta').textContent=S.progress>.01?fmt(S.elapsed/S.progress-S.elapsed):'—';
+ $('#layer').textContent=S.layer[1]?`${S.layer[0]} / ${S.layer[1]}`:'—';
+ document.querySelector('.pbtn').classList.toggle('hide',!active);
+ $('#pauseBtn').innerHTML=S.state==='paused'?'<svg class="ico"><use href="#i-play"/></svg><span>Resume</span>':'<svg class="ico"><use href="#i-pause"/></svg><span>Pause</span>';
+ const multi=S.extruders.length>1;
+ $('#temps').innerHTML=Object.entries(S.heaters).filter(([k])=>!(multi&&S.extruders.includes(k)&&k!==S.tool)).map(([k,h])=>{const isT=multi&&k===S.tool;
+  return `<div class="tc ${h.g?'':'cold'}"><div class="top ${isT?'tap':''}" ${isT?'data-tools="1"':''}>${wave(h.h)}${isT?`<span class="badge">T${S.extruders.indexOf(k)} · ${S.extruders.length} ▾</span>`:''}
+  <div class="n">${esc(h.n)}</div><div class="v">${h.t.toFixed(1)} °C</div><div class="g">${h.g?h.g.toFixed(0)+' °C '+t('target'):t('Off')}</div></div>
+  ${h.ro?'<div class="set ro">Sensor</div>':`<button class="set" data-heat="${esc(k)}">Set</button>`}</div>`}).join('');
+ const pages=Math.max(1,$('#temps').children.length-1);$('#tdots').innerHTML=Array.from({length:pages},(_,i)=>`<i class="${i===tpage?'on':''}"></i>`).join('');
+ ['px','py','pz'].forEach((id,i)=>$('#'+id).textContent=S.pos[i].toFixed(2));
+ const hm=$('#homed');hm.querySelector('span').textContent=S.homed?S.homed.toUpperCase():'NONE';hm.style.background=S.homed==='xyz'?'var(--ok)':'var(--amber)';
+ if(!document.activeElement?.matches('input[type=range]')){
+  $('#fans').innerHTML=Object.entries(S.fans).map(([k,f])=>`<div class="row"><label>${esc(f.n)}</label><output>${Math.round(f.v*100)}%</output></div>
+   <div class="row" style="padding-top:0"><input type="range" min="0" max="100" value="${Math.round(f.v*100)}" data-fan="${esc(k)}" aria-label="${esc(f.n)}"></div>`).join('');
+  }
+ $('#spdO').textContent=S.speed+'%';$('#flwO').textContent=S.flow+'%';
+ renderObjects();
+ if(ov.querySelector('#toolList'))toolList();
+}
+let objOpen=store.get('objOpen',false);
+function renderObjects(){
+ const card=document.querySelector('[data-card=objects]'),show=S.hasExclude&&S.objects.length>0;
+ card.classList.toggle('hide',!show);if(!show)return;
+ const[x0,y0,x1,y1]=S.bed,W=x1-x0||1,H=y1-y0||1;
+ const pts=o=>o.polygon?.length?o.polygon:o.center?[[o.center[0]-5,o.center[1]-5],[o.center[0]+5,o.center[1]-5],[o.center[0]+5,o.center[1]+5],[o.center[0]-5,o.center[1]+5]]:[];
+ const cls=o=>S.excluded.includes(o.name)?'ex':o.name===S.curObj?'cur':'';
+ const svg=$('#objSvg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="var(--line)" stroke-width="2"/>`+
+  S.objects.map(o=>`<polygon class="o ${cls(o)}" data-obj="${esc(o.name)}" points="${pts(o).map(([x,y])=>`${(x-x0).toFixed(1)},${(H-(y-y0)).toFixed(1)}`).join(' ')}"/>`).join('');
+ const left=S.objects.length-S.excluded.length;$('#objCount').textContent=`${left} / ${S.objects.length}`;
+ const tg=$('#objTog');tg.classList.toggle('open',objOpen);$('#objList').classList.toggle('hide',!objOpen);
+ $('#objTogT').textContent=`${t('Object list')} (${S.objects.length})`;
+ if(!objOpen)return;
+ const nat=new Intl.Collator(undefined,{numeric:true});
+ $('#objList').innerHTML=[...S.objects].sort((a,b)=>nat.compare(a.name,b.name)).map(o=>{const c=cls(o);return `<button class="${c}" data-obj="${esc(o.name)}"><span>${esc(o.name)}</span><small>${c==='ex'?t('Excluded'):c==='cur'?t('Printing'):''}</small></button>`}).join('');
+}
+let tpage=0;$('#temps').addEventListener('scroll',e=>{const el=e.target;const n=Math.round(el.scrollLeft/(el.clientWidth/2));if(n!==tpage){tpage=n;render()}},{passive:true});
+$('#steps').innerHTML=[0.1,1,10,50,100].map(s=>`<button data-step="${s}" class="${s===step?'on':''}">${s}</button>`).join('');
+document.querySelectorAll('.ab').forEach(el=>el.innerHTML=[-10,-5,-1,1,5,10].map(d=>`<button class="${d<0?'neg':''}" data-adj="${el.parentNode.dataset.k},${d}">${d>0?'+':'−'}${Math.abs(d)}%</button>`).join(''));
+function renderMacros(){$('#macros').innerHTML=S.macros.length?S.macros.map(m=>`<button data-gc="${esc(m)}">${esc(m)}</button>`).join(''):'<p class="demo" style="grid-column:1/-1">—</p>'}
+renderMacros();
+
+// ---- demo sim ----
+function demoTick(){
+ if(S.state==='printing'){S.progress=Math.min(1,S.progress+.0008);S.elapsed++;S.layer[0]=Math.round(S.progress*S.layer[1]);S.pos[0]=128+Math.sin(S.elapsed/2)*20;S.pos[1]=128+Math.cos(S.elapsed/3)*20;S.pos[2]=.2+S.layer[0]*.2;if(S.progress>=1)S.state='complete'}
+ for(const h of Object.values(S.heaters)){const tgt=h.g||24;h.t+=(tgt-h.t)*.08+(Math.random()-.5)*.4;h.h.push(h.t);h.h.length>40&&h.h.shift()}
+}
+function demoGcode(g){const u=g.toUpperCase();
+ let m;if(u.startsWith('G28')){S.homed='xyz';S.pos=[0,0,0];if(u.includes('X')||u.includes('Y'))S.pos=[0,0,S.pos[2]]}
+ if(m=u.match(/G1 ([XYZ])(-?[\d.]+)/)){const i='XYZ'.indexOf(m[1]);S.pos[i]=Math.max(0,S.pos[i]+ +m[2])}
+ if(m=u.match(/HEATER=(\S+) TARGET=([\d.]+)/)){const h=S.heaters[m[1]];if(h)h.g=+m[2]}
+ if(m=g.match(/EXCLUDE_OBJECT NAME="?([^"]+)"?/)){S.excluded.push(m[1])}
+ if(u==='PAUSE')S.state='paused';if(u==='RESUME')S.state='printing';if(u==='CANCEL_PRINT')S.state='cancelled';if(u==='M84')S.homed='';
+ log('// ok');render()}
+function log(t){S.log.push(t);S.log.length>200&&S.log.shift();const c=$('#console');c.innerHTML=S.log.map(esc).join('<br>');c.scrollTop=1e9}
+
+// ---- ui helpers ----
+const toast=t=>{const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1800)};
+const ov=$('#overlay');const close=()=>ov.innerHTML='';
+function sheet(html){ov.innerHTML=`<div class="scrim" data-close>${'<div class="sheet">'+html+'</div>'}</div>`}
+function confirmBox(title,txt,ok,cls='p'){sheet(`<h3>${esc(title)}</h3><p style="color:var(--dim);margin:0">${esc(txt)}</p><div class="act"><button data-close>Cancel</button><button class="${cls}" id="okBtn">OK</button></div>`);$('#okBtn').onclick=()=>{close();ok()}}
+function heatSheet(k){const h=S.heaters[k];let v=h.g||({extruder:210,heater_bed:60}[k]||40);
+ const pre={extruder:[0,200,215,240,260],heater_bed:[0,55,60,80,100]}[k]||[0,40,50,60];
+ sheet(`<h3>${esc(h.n)} – ${t('target temperature')}</h3><div class="big"><span id="hv">${v}</span> °C</div>
+  <input type="range" id="hr" min="0" max="${k==='extruder'?300:k==='heater_bed'?120:80}" value="${v}" aria-label="Target">
+  <div class="pre">${pre.map(p=>`<button data-p="${p}">${p?p+' °C':t('Off')}</button>`).join('')}</div>
+  <div class="act"><button data-close>Cancel</button><button class="p" id="okBtn">Set</button></div>`);
+ const set=x=>{v=+x;$('#hv').textContent=v;$('#hr').value=v};
+ $('#hr').oninput=e=>set(e.target.value);ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(b.dataset.p));
+ $('#okBtn').onclick=()=>{close();gcode(`SET_HEATER_TEMPERATURE HEATER=${k.includes(' ')?k.split(' ')[1]:k} TARGET=${v}`)}}
+function toolList(){ // all hotends of a multi-tool printer
+ const box=$('#toolList');if(!box)return;
+ box.innerHTML=S.extruders.map((k,i)=>{const h=S.heaters[k]||{t:0,g:0};return `<div class="hl ${k===S.tool?'act':''}"><div class="nm">T${i}<small>${k===S.tool?t('Active'):esc(k)}</small></div>
+  <div class="tv">${h.t.toFixed(1)} °C<small>${h.g?h.g.toFixed(0)+' °C '+t('target'):t('Off')}</small></div><button data-heat2="${esc(k)}">${t('Set')}</button></div>`}).join('')}
+function toolSheet(){sheet(`<h3>${t('Hotends')}</h3><div id="toolList"></div><div class="act"><button class="p" data-close>${t('Done')}</button></div>`);toolList()}
+
+// ---- card layout ----
+const CARDS={camera:'Camera',status:'Print status',temps:'Temperatures',objects:'Exclude objects',axis:'Move axis',fans:'Fans',speed:'Speed & flow',extruder:'Extruder',macros:'Macros',console:'Console'};
+const DEF_LAYOUT={dash:['camera','status','temps','objects','axis'],ctrl:['fans','speed','extruder','macros','console'],off:[]};
+let LAYOUT=store.get('layout',DEF_LAYOUT);
+function fixLayout(){const all=[...LAYOUT.dash,...LAYOUT.ctrl];for(const tab of ['dash','ctrl'])for(const c of DEF_LAYOUT[tab])if(!all.includes(c))LAYOUT[tab].push(c);
+ for(const tab of ['dash','ctrl'])LAYOUT[tab]=LAYOUT[tab].filter(c=>CARDS[c]);LAYOUT.off=(LAYOUT.off||[]).filter(c=>CARDS[c])}
+function applyLayout(){fixLayout();for(const tab of ['dash','ctrl']){const m=$('#tab-'+tab);for(const c of LAYOUT[tab]){const el=document.querySelector(`[data-card=${c}]`);el.classList.toggle('off-card',LAYOUT.off.includes(c));m.appendChild(el)}}store.set('layout',LAYOUT)}
+function layoutSheet(){
+ const row=(c,tab,i,arr)=>`<div class="lay ${LAYOUT.off.includes(c)?'dis':''}"><input type="checkbox" class="sw2" data-lon="${c}" ${LAYOUT.off.includes(c)?'':'checked'} aria-label="${t(CARDS[c])}">
+  <span class="nm">${t(CARDS[c])}</span>
+  <button class="ib" data-lmv="${c},-1" ${i===0?'disabled':''} aria-label="Up"><svg class="ico" style="width:18px"><use href="#i-up"/></svg></button>
+  <button class="ib" data-lmv="${c},1" ${i===arr.length-1?'disabled':''} aria-label="Down"><svg class="ico" style="width:18px;transform:rotate(180deg)"><use href="#i-up"/></svg></button>
+  <button class="ib" data-ltab="${c}" aria-label="${t('Move to other tab')}"><svg class="ico" style="width:18px"><use href="#i-${tab==='dash'?'sliders':'dash'}"/></svg></button></div>`;
+ sheet(`<h3>${t('Dashboard layout')}</h3>
+  <p class="lbl">${t('Dashboard tab')}</p>${LAYOUT.dash.map((c,i,a)=>row(c,'dash',i,a)).join('')}
+  <p class="lbl">${t('Control tab')}</p>${LAYOUT.ctrl.map((c,i,a)=>row(c,'ctrl',i,a)).join('')}
+  <p class="demo" style="margin-top:10px">${t('The last button moves a card to the other tab.')}</p>
+  <div class="act"><button id="layReset">${t('Reset')}</button><button class="p" data-close>${t('Done')}</button></div>`);
+ ov.querySelectorAll('[data-lon]').forEach(b=>b.onchange=()=>{const c=b.dataset.lon;LAYOUT.off=b.checked?LAYOUT.off.filter(x=>x!==c):[...LAYOUT.off,c];applyLayout();layoutSheet()});
+ ov.querySelectorAll('[data-lmv]').forEach(b=>b.onclick=()=>{const[c,d]=b.dataset.lmv.split(',');const tab=LAYOUT.dash.includes(c)?'dash':'ctrl',a=LAYOUT[tab],i=a.indexOf(c),j=i+ +d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];applyLayout();layoutSheet()});
+ ov.querySelectorAll('[data-ltab]').forEach(b=>b.onclick=()=>{const c=b.dataset.ltab,from=LAYOUT.dash.includes(c)?'dash':'ctrl',to=from==='dash'?'ctrl':'dash';LAYOUT[from]=LAYOUT[from].filter(x=>x!==c);LAYOUT[to].push(c);applyLayout();layoutSheet()});
+ $('#layReset').onclick=()=>{LAYOUT=JSON.parse(JSON.stringify(DEF_LAYOUT));applyLayout();layoutSheet()}}
+
+// ---- notifications (sent by the Android app in the background) ----
+const NEVENTS=[['first_layer','First layer done'],['done','Print done'],['runout','Filament runout'],['paused','Print paused'],['error','Error / cancelled']];
+let NOTIF=store.get('notif',{on:false,ev:{first_layer:{on:true,img:true},done:{on:true,img:true},runout:{on:true,img:false},paused:{on:false,img:false},error:{on:true,img:false}}});
+function syncNative(){store.set('notif',NOTIF);try{window.KlipperBridge?.saveConfig?.(JSON.stringify({printers,notif:NOTIF,lang:LANG}))}catch{}}
+function notifSheet(){
+ sheet(`<h3>${t('Notifications')}</h3>
+  <div class="nrow" style="grid-template-columns:1fr auto"><div>${t('Enable notifications')}<small>${t('The app checks your printers in the background')}</small></div><input type="checkbox" class="sw2" id="nOn" ${NOTIF.on?'checked':''}></div>
+  <div id="nEv" class="${NOTIF.on?'':'hide'}"><div class="nhead"><span>${t('Event')}</span><span>${t('Notify')}</span><span>${t('Image')}</span></div>
+  ${NEVENTS.map(([k,n])=>`<div class="nrow"><div>${t(n)}</div><input type="checkbox" class="sw2" data-non="${k}" ${NOTIF.ev[k]?.on?'checked':''} aria-label="${t(n)}"><input type="checkbox" class="sw2" data-nimg="${k}" ${NOTIF.ev[k]?.img?'checked':''} aria-label="${t(n)} – ${t('Image')}"></div>`).join('')}
+  <p class="demo" style="margin-top:10px">${t('Images use the snapshot URL of the camera.')}</p></div>
+  <div class="act"><button id="nTest">${t('Test')}</button><button class="p" data-close>${t('Done')}</button></div>`);
+ $('#nOn').onchange=e=>{NOTIF.on=e.target.checked;$('#nEv').classList.toggle('hide',!NOTIF.on);if(NOTIF.on)window.KlipperBridge?.requestNotifPermission?.();syncNative()};
+ ov.querySelectorAll('[data-non]').forEach(b=>b.onchange=()=>{(NOTIF.ev[b.dataset.non]||={}).on=b.checked;syncNative()});
+ ov.querySelectorAll('[data-nimg]').forEach(b=>b.onchange=()=>{(NOTIF.ev[b.dataset.nimg]||={}).img=b.checked;syncNative()});
+ $('#nTest').onclick=()=>{if(!window.KlipperBridge)return toast(t('Only works in the app'));KlipperBridge.requestNotifPermission();KlipperBridge.testNotif(cur);toast(t('Test notification sent'))}}
+
+function drawer(){
+ ov.innerHTML=`<div class="scrim" data-close></div><aside class="drawer"><h2>Printers</h2>
+  ${printers.map((x,i)=>`<div class="prw ${i===cur?'on':''}"><button class="pr" data-pr="${i}"><svg class="ico"><use href="#i-printer"/></svg><div>${esc(x.name)}<small>${esc(x.url.replace(/^https?:\/\//,''))}</small></div></button>
+   <button class="ib cfg" data-cfg="${i}" aria-label="${esc(x.name)} settings"><svg class="ico" style="width:20px;height:20px"><use href="#i-gear"/></svg></button></div>`).join('')}
+  <button class="pr add" id="addBtn"><svg class="ico"><use href="#i-plus"/></svg><div>Add printer</div></button>
+  <div style="flex:1"></div>
+  <a class="pr kofi" href="${KOFI}" target="_blank" rel="noopener" onclick="if(window.KlipperBridge){KlipperBridge.openUrl(this.href);return false}"><svg class="ico"><use href="#i-cup"/></svg><div>Support on Ko-fi<small>Enjoying the app? Buy me a coffee</small></div></a>
+  <button class="pr" id="setBtn" style="border-top:1px solid var(--line)"><svg class="ico"><use href="#i-gear"/></svg><div>Settings</div></button></aside>`;
+ ov.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{cur=+b.dataset.pr;store.set('cur',cur);close();switched()});
+ ov.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>printerSheet(+b.dataset.cfg));
+ $('#addBtn').onclick=()=>printerSheet(-1);
+ $('#setBtn').onclick=settingsSheet}
+function printerSheet(i){
+ const p=i<0?{name:'',url:'',cam:'camera-streamer',camUrl:'/webcam/webrtc',camSrc:''}:printers[i];
+ sheet(`<h3>${i<0?t('New printer'):esc(p.name)+' – '+t('settings')}</h3>
+  <label class="field"><span>Name</span><input id="fName" value="${esc(p.name)}" placeholder="e.g. Voron 2.4"></label>
+  <label class="field"><span>IP address (or URL with port)</span><input id="fUrl" value="${esc(p.url.replace(/^http:\/\//,''))}" placeholder="192.168.1.50" inputmode="url" autocapitalize="off"></label>
+  <label class="field"><span>Camera type</span><select id="fCam">${[['camera-streamer','camera-streamer (Crowsnest)'],['go2rtc','go2rtc'],['none','No camera']].map(([v,n])=>`<option value="${v}" ${v===p.cam?'selected':''}>${n}</option>`).join('')}</select></label>
+  <div id="camF"><label class="field"><span>WebRTC endpoint</span><input id="fCamUrl" value="${esc(p.camUrl)}" autocapitalize="off"></label>
+  <label class="field" id="srcF"><span>go2rtc stream name</span><input id="fSrc" value="${esc(p.camSrc)}" placeholder="printer" autocapitalize="off"></label>
+  <label class="field"><span>${t('Snapshot URL (notification images)')}</span><input id="fSnap" value="${esc(p.snap||'')}" placeholder="${t('automatic (from Moonraker)')}" autocapitalize="off"></label></div>
+  <div class="act">${i>=0?'<button class="d" id="delBtn">Delete</button>':''}<button data-close>Cancel</button><button class="p" id="saveBtn">${i<0?t('Add'):t('Save')}</button></div>`);
+ const camVis=()=>{const c=$('#fCam').value;$('#camF').classList.toggle('hide',c==='none');$('#srcF').classList.toggle('hide',c!=='go2rtc');
+  if(c==='go2rtc'&&$('#fCamUrl').value==='/webcam/webrtc')$('#fCamUrl').value='http://192.168.1.30:1984/api/webrtc';
+  if(c==='camera-streamer'&&/1984/.test($('#fCamUrl').value))$('#fCamUrl').value='/webcam/webrtc'};
+ $('#fCam').onchange=camVis;camVis();
+ $('#saveBtn').onclick=()=>{let u=$('#fUrl').value.trim().replace(/\/$/,'');if(!u)return toast(t('Enter the IP address'));if(!/^https?:\/\//.test(u))u='http://'+u;
+  const d={name:$('#fName').value.trim()||u.replace(/^https?:\/\//,''),url:u,cam:$('#fCam').value,camUrl:$('#fCamUrl').value.trim(),camSrc:$('#fSrc').value.trim(),snap:$('#fSnap').value.trim()};
+  if(i<0){printers.push(d);cur=printers.length-1;store.set('cur',cur)}else Object.assign(printers[i],d);
+  store.set('printers',printers);syncNative();close();switched();toast(t(i<0?'Printer added':'Saved'))};
+ $('#delBtn')&&($('#delBtn').onclick=()=>confirmBox('Delete printer',`${t('Delete')}: ${p.name}?`,()=>{printers.splice(i,1);cur=Math.max(0,Math.min(cur,printers.length-1));store.set('printers',printers);syncNative();store.set('cur',cur);switched();toast(t('Deleted'))},'d'))}
+function settingsSheet(){
+ const c=palette();
+ sheet(`<h3>Settings</h3>
+  <p class="lbl">Language</p>
+  <div class="seg seg3">${[['auto','Automatic (phone)'],['en','English']].map(([k,n])=>`<button data-lang="${k}" class="${k===LANGSET?'on':''}">${n}</button>`).join('')}</div>
+  <button class="pr" id="layBtn" style="padding:12px 0"><svg class="ico"><use href="#i-dash"/></svg><div>Dashboard layout<small>${t('Reorder, show or hide cards')}</small></div></button>
+  <button class="pr" id="notBtn" style="padding:12px 0"><svg class="ico"><use href="#i-bell"/></svg><div>Notifications<small>${NOTIF.on?t('On'):t('Off')}</small></div></button>
+  <div class="nrow" style="grid-template-columns:1fr auto"><div>${t('Quick actions button')}<small>${t('Round button for restart / save config')}</small></div><input type="checkbox" class="sw2" id="fabOn" ${store.get('fab',false)?'checked':''}></div>
+  <p class="lbl">Appearance</p>
+  <div class="seg"><button data-mode="dark" class="${mode==='dark'?'on':''}"><svg class="ico"><use href="#i-moon"/></svg>Dark</button><button data-mode="light" class="${mode==='light'?'on':''}"><svg class="ico"><use href="#i-sun"/></svg>Light</button></div>
+  <p class="lbl">Color theme</p>
+  <div class="sw" style="margin:4px 0 8px">${Object.entries(THEMES).map(([k,t])=>`<button data-theme-pick="${k}" class="${k===theme?'on':''}"><i style="--a:${t[mode].bg};--b:${t.a.red};--c:${(mode==='light'&&t.al?.blue)||t.a.blue}"></i>${t.n}</button>`).join('')}</div>
+  <p class="lbl">Custom colors <small>(${t(mode==='dark'?'dark mode':'light mode')})</small></p>
+  ${CUSTOM.map(([k,n])=>`<label class="crow"><span>${n}</span><input type="color" data-col="${k}" value="${c[k]}"></label>`).join('')}
+  <div class="act"><button id="resetCol">Reset</button><button class="p" data-close>Done</button></div>`);
+ $('#layBtn').onclick=layoutSheet;$('#fabOn').onchange=e=>{store.set('fab',e.target.checked);$('#fab').classList.toggle('hide',!e.target.checked)};$('#notBtn').onclick=notifSheet;
+ ov.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{store.set('lang',b.dataset.lang);location.reload()});
+ ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;applyTheme();settingsSheet()});
+ ov.querySelectorAll('[data-theme-pick]').forEach(b=>b.onclick=()=>{theme=b.dataset.themePick;custom={dark:{},light:{}};applyTheme();settingsSheet()});
+ ov.querySelectorAll('[data-col]').forEach(i=>i.oninput=()=>{(custom[mode]||={})[i.dataset.col]=i.value;applyTheme()});
+ $('#resetCol').onclick=()=>{custom[mode]={};applyTheme();settingsSheet();toast(t('Colors reset'))}}
+function switched(){discovered=false;if(!printers.length){$('#title').textContent='Klipper Dashboard';$('#conn').classList.add('off');printerSheet(-1);return}
+ $('#title').textContent=printers[cur].name+' – Dashboard';startCam();poll()}
+
+// ---- events ----
+document.addEventListener('click',e=>{const tl=e.target.closest('[data-tools]');if(tl)return toolSheet();const po=e.target.closest('polygon[data-obj]');if(po&&!S.excluded.includes(po.dataset.obj))return confirmBox(t('Exclude object'),`${t('Stop printing this object?')} ${po.dataset.obj}`,()=>gcode(`EXCLUDE_OBJECT NAME="${po.dataset.obj}"`),'d');
+ const tb=e.target.closest('button,[data-close]');if(!tb)return;const d=tb.dataset;
+ if('close' in d&&(e.target===tb||tb.tagName==='BUTTON'))return close();
+ if(d.mv){const[a,s]=d.mv.split(',');gcode(`G91\nG1 ${a}${(s*step).toFixed(2)} F${a==='Z'?600:6000}\nG90`)}
+ else if(d.home)gcode('G28 '+d.home);
+ else if(d.step){step=+d.step;store.set('step',step);document.querySelectorAll('[data-step]').forEach(b=>b.classList.toggle('on',b===tb))}
+ else if(d.gc){if(d.gc==='M84'||d.gc==='G28')gcode(d.gc);else confirmBox('Run macro',t('Run')+' '+d.gc+'?',()=>gcode(d.gc))}
+ else if(d.adj||d.reset){const[k,dv]=(d.adj||d.reset+',0').split(',');const lim=k==='speed'?[10,300]:[50,150];
+  S[k]=d.reset?100:Math.min(lim[1],Math.max(lim[0],S[k]+ +dv));render();gcode((k==='speed'?'M220 S':'M221 S')+S[k])}
+ else if(d.heat)heatSheet(d.heat);
+ else if(d.heat2){close();heatSheet(d.heat2)}
+ else if(d.obj&&!S.excluded.includes(d.obj))confirmBox(t('Exclude object'),`${t('Stop printing this object?')} ${d.obj}`,()=>gcode(`EXCLUDE_OBJECT NAME="${d.obj}"`),'d');
+ else if(d.ext)gcode(`M83 G1 E${d.ext*$('#extLen').value} F300`);
+ else if(d.tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===tb));$('#tab-dash').classList.toggle('hide',d.tab!=='dash');$('#tab-ctrl').classList.toggle('hide',d.tab!=='ctrl')}
+});
+$('#menuBtn').onclick=drawer;
+$('#estop').onclick=()=>confirmBox('Emergency stop','The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.',async()=>{if(DEMO){S.state='error';render();toast(t('Emergency stop')+' (demo)')}else{try{await api('/printer/emergency_stop',{method:'POST'})}catch{}}},'d');
+$('#pauseBtn').onclick=()=>gcode(S.state==='paused'?'RESUME':'PAUSE');
+$('#cancelBtn').onclick=()=>confirmBox('Cancel print','Are you sure you want to cancel the print?',()=>gcode('CANCEL_PRINT'),'d');
+$('#presetBtn').onclick=()=>sheet(`<h3>Material presets</h3>${[['PLA',215,60],['PETG',240,80],['ABS/ASA',255,100],['Cool down',0,0]].map(([n,e,b])=>`<button class="pr" data-preset="${e},${b}"><svg class="ico"><use href="#i-fire"/></svg><div>${t(n)}<small>${e?`Hotend ${e} °C · ${t('Bed')} ${b} °C`:t('All heaters off')}</small></div></button>`).join('')}`)||ov.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const[e,bd]=b.dataset.preset.split(',');close();gcode(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${e}`);gcode(`SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${bd}`)});
+$('#fab').onclick=()=>sheet(`<h3>Quick actions</h3>${[['FIRMWARE_RESTART','Firmware restart'],['RESTART','Klipper restart'],['SAVE_CONFIG','Save config'],['BED_MESH_CLEAR','Clear mesh']].map(([g,n])=>`<button class="pr" data-gc="${g}"><svg class="ico"><use href="#i-code"/></svg><div>${n}<small>${g}</small></div></button>`).join('')}`);
+ov.addEventListener('click',e=>{if(e.target.closest('[data-gc]'))close()},true);
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.fan){const k=t.dataset.fan,v=t.value/100;S.fans[k].v=v;gcode(k==='fan'?`M106 S${Math.round(v*255)}`:`SET_FAN_SPEED FAN=${k.split(' ')[1]} SPEED=${v.toFixed(2)}`)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.fan)t.closest('.row').previousElementSibling.querySelector('output').textContent=t.value+'%';});
+$('#objTog').onclick=()=>{objOpen=!objOpen;store.set('objOpen',objOpen);renderObjects()};
+$('#gcForm').onsubmit=e=>{e.preventDefault();const v=$('#gcIn').value.trim();if(v){gcode(v);$('#gcIn').value=''}};
+$('#fsBtn').onclick=()=>{const c=$('#cam');(document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.())?.catch?.(()=>{})};
+
+window.appBack=()=>{if(ov.innerHTML){close();return true}if(!$('#tab-ctrl').classList.contains('hide')){document.querySelector('nav [data-tab=dash]').click();return true}return false};
+$('#demoNote').classList.toggle('hide',!DEMO);
+$('#fab').classList.toggle('hide',!store.get('fab',false));applyLayout();syncNative();render();switched();setInterval(poll,1000);
+const loop=()=>{ct++;if(!$('#demoCam').classList.contains('hide'))drawCam();setTimeout(()=>requestAnimationFrame(loop),66)};loop();
+log('// Klipper Dashboard ready');
+}
+</script>
+</body>
+</html>
