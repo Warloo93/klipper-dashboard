@@ -11,7 +11,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # The Android SDK is already installed on GitHub's Ubuntu runners (ANDROID_HOME).
       - run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
