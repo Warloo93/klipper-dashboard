@@ -49,14 +49,6 @@ Notification images use the snapshot URL from Moonraker's `[webcam]` config auto
 Turn them on in **Settings → Notifications** and choose which events notify and which include an image.
 If notifications stop after a while, set the app's battery usage to *Unrestricted*.
 
-## Support
-
-The app is and stays free. If you find it useful, you can buy me a coffee:
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/warloo93)
-
-Bug reports and feature requests are welcome in [Issues](../../issues).
-
 ---
 
 ## For developers
@@ -83,3 +75,13 @@ The release build is signed with the debug key so it installs directly. Use your
 MIT, see [LICENSE](LICENSE).
 
 *Not affiliated with the Klipper or Moonraker projects.*
+
+---
+
+## ☕ Support
+
+The app is and stays free. If you find it useful, you can buy me a coffee:
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/warloo93)
+
+Bug reports and feature requests are welcome in [Issues](../../issues).
