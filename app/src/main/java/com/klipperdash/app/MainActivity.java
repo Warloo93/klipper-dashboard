@@ -5,7 +5,6 @@ import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -88,7 +87,6 @@ public class MainActivity extends Activity {
                 root.addView(view, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 setSystemBarsHidden(true);
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
             }
 
             @Override
@@ -99,7 +97,6 @@ public class MainActivity extends Activity {
                 if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
                 fullscreenCallback = null;
                 setSystemBarsHidden(false);
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
             }
         });
 
@@ -114,10 +111,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); web.onPause(); }
+    protected void onPause() {
+        web.evaluateJavascript("window.appPause && appPause()", null); // free the camera stream
+        super.onPause();
+        web.onPause();
+    }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); }
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        web.evaluateJavascript("window.appResume && appResume()", null); // reconnect camera right away
+    }
 
     @Override
     protected void onDestroy() { web.destroy(); super.onDestroy(); }
