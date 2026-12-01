@@ -50,8 +50,13 @@ public class PrinterMonitorService extends Service {
         int layer2Count;            // consecutive polls on layer >= 2 (filters out z-hops)
         String metaFile;            // file whose metadata we have
         double flh, lh;             // first layer height, layer height from Moonraker metadata
+        double est;                 // slicer estimated print time (s)
         String status = "";         // line for the ongoing status notification
         int progress = -1;          // 0..100 while printing
+        boolean hasExc;             // printer has exception_manager (Snapmaker)
+        String lastAlert = "";      // last alert text already notified
+        double lastLayerZ = -1;     // Z of the final layer (to catch the frame before the bed drops)
+        Bitmap lastFrame;           // snapshot taken during the final layer
         List<String> sensors;       // filament sensor object names (null = not discovered yet)
         Map<String, Boolean> detected = new HashMap<>();
     }
@@ -183,9 +188,11 @@ public class PrinterMonitorService extends Service {
             for (int i = 0; i < objs.length(); i++) {
                 String o = objs.getString(i);
                 if (o.startsWith("filament_switch_sensor ") || o.startsWith("filament_motion_sensor ")) st.sensors.add(o);
+                if (o.equals("exception_manager")) st.hasExc = true;
             }
         }
         StringBuilder q = new StringBuilder("print_stats&webhooks&virtual_sdcard&gcode_move");
+        if (st.hasExc) q.append("&exception_manager");
         for (String s : st.sensors) q.append('&').append(URLEncoder.encode(s, "UTF-8").replace("+", "%20"));
         JSONObject d = getJson(base + "/printer/objects/query?" + q).getJSONObject("result").getJSONObject("status");
 
@@ -194,17 +201,23 @@ public class PrinterMonitorService extends Service {
         String wh = d.optJSONObject("webhooks") != null ? d.optJSONObject("webhooks").optString("state", "ready") : "ready";
         if ("shutdown".equals(wh) || "error".equals(wh)) now = "error";
         String file = ps != null ? ps.optString("filename", "") : "";
-        int layer = ps != null && ps.optJSONObject("info") != null ? ps.optJSONObject("info").optInt("current_layer", 0) : 0;
-        if (layer == 0 && !file.isEmpty() && ("printing".equals(now) || "paused".equals(now))) {
+        JSONObject info = ps != null ? ps.optJSONObject("info") : null;
+        int layer = info != null ? info.optInt("current_layer", 0) : 0;
+        // The slicer reports layers (SET_PRINT_STATS_INFO): trust it. Layer stays 0 during PRINT_START (bed mesh, purge).
+        boolean exactLayers = info != null && info.optInt("total_layer", 0) > 0;
+        boolean extruding = ps != null && ps.optDouble("filament_used", 0) > 0;
+        if (!file.isEmpty() && !file.equals(st.metaFile)) {
+            // file metadata: slicer time estimate + layer heights
+            try {
+                JSONObject m = getJson(base + "/server/files/metadata?filename=" + URLEncoder.encode(file, "UTF-8").replace("+", "%20")).getJSONObject("result");
+                st.flh = m.optDouble("first_layer_height", 0);
+                st.lh = m.optDouble("layer_height", 0);
+                st.est = m.optDouble("estimated_time", 0);
+            } catch (Exception e) { st.flh = 0; st.lh = 0; st.est = 0; }
+            st.metaFile = file;
+        }
+        if (!exactLayers && extruding && !file.isEmpty() && ("printing".equals(now) || "paused".equals(now))) {
             // No layer info from the slicer: work it out from Z and the file's layer heights.
-            if (!file.equals(st.metaFile)) {
-                try {
-                    JSONObject m = getJson(base + "/server/files/metadata?filename=" + URLEncoder.encode(file, "UTF-8").replace("+", "%20")).getJSONObject("result");
-                    st.flh = m.optDouble("first_layer_height", 0);
-                    st.lh = m.optDouble("layer_height", 0);
-                } catch (Exception e) { st.flh = 0; st.lh = 0; }
-                st.metaFile = file;
-            }
             JSONObject gm = d.optJSONObject("gcode_move");
             JSONArray pos = gm != null ? gm.optJSONArray("gcode_position") : null;
             if (pos != null && st.flh > 0 && st.lh > 0) {
@@ -219,32 +232,59 @@ public class PrinterMonitorService extends Service {
 
         if (prev != null) {
             boolean wasActive = "printing".equals(prev) || "paused".equals(prev);
-            if ("printing".equals(now) && !wasActive) { st.sawFirstLayer = false; st.firstLayerSent = false; }
+            if ("printing".equals(now) && !wasActive) { st.sawFirstLayer = false; st.firstLayerSent = false; st.lastLayerZ = -1; st.lastFrame = null; }
 
-            if (wasActive && "complete".equals(now))
-                fire(p, notif, "done", name, tr(this, "Print done", "Nyomtatás kész"), file);
+            if (wasActive && "complete".equals(now)) {
+                fire(p, notif, "done", name, tr(this, "Print done", "Nyomtatás kész"), file, st.lastFrame);
+                st.lastFrame = null; st.lastLayerZ = -1;
+            }
             if ("printing".equals(prev) && "paused".equals(now))
-                fire(p, notif, "paused", name, tr(this, "Print paused", "Nyomtatás szüneteltetve"), file);
+                fire(p, notif, "paused", name, tr(this, "Print paused", "Nyomtatás szüneteltetve"), file, null);
             if (!"error".equals(prev) && "error".equals(now))
-                fire(p, notif, "error", name, tr(this, "Printer error", "Nyomtató hiba"), file);
+                fire(p, notif, "error", name, tr(this, "Printer error", "Nyomtató hiba"), file, null);
             if (wasActive && "cancelled".equals(now))
-                fire(p, notif, "error", name, tr(this, "Print cancelled", "Nyomtatás megszakítva"), file);
+                fire(p, notif, "error", name, tr(this, "Print cancelled", "Nyomtatás megszakítva"), file, null);
         }
 
         if ("printing".equals(now)) {
             if (layer == 1) { st.sawFirstLayer = true; st.layer2Count = 0; }
             if (layer >= 2) st.layer2Count++;
-            if (st.sawFirstLayer && st.layer2Count >= 2 && !st.firstLayerSent) {
+            // exact layer info: second layer started = done; Z estimate: confirm on 2 polls (z-hops)
+            if (st.sawFirstLayer && st.layer2Count >= (exactLayers ? 1 : 2) && !st.firstLayerSent) {
                 st.firstLayerSent = true;
-                fire(p, notif, "first_layer", name, tr(this, "First layer done", "Első réteg kész"), file);
+                fire(p, notif, "first_layer", name, tr(this, "First layer done", "Első réteg kész"), file, null);
             }
+        }
+
+        // printer alerts: AI defect detection, filament tangle and other errors (Snapmaker exception info)
+        String alert = alertText(ps != null ? ps.opt("exception") : null);
+        if (alert.isEmpty() && d.optJSONObject("exception_manager") != null) {
+            JSONArray ex = d.optJSONObject("exception_manager").optJSONArray("exceptions");
+            if (ex != null && ex.length() > 0) alert = alertText(ex.opt(0));
+        }
+        if (!alert.isEmpty() && !alert.equals(st.lastAlert))
+            fire(p, notif, "alert", name, tr(this, "Printer alert", "Nyomtató riasztás") + ": " + alert, file, null);
+        st.lastAlert = alert;
+
+        // print done image: keep a frame from the final layer, before PRINT_END lowers the bed
+        int totalLayer = ps != null && ps.optJSONObject("info") != null ? ps.optJSONObject("info").optInt("total_layer", 0) : 0;
+        JSONObject gm2 = d.optJSONObject("gcode_move");
+        JSONArray pos2 = gm2 != null ? gm2.optJSONArray("gcode_position") : null;
+        double zNow = pos2 != null ? pos2.optDouble(2, 0) : 0;
+        boolean finalPart = (totalLayer > 0 && layer >= totalLayer) || progress >= 0.985;
+        if ("printing".equals(now) && finalPart && wantsImage(notif, "done")) {
+            if (st.lastLayerZ < 0 || zNow < st.lastLayerZ) st.lastLayerZ = zNow;
+            if (zNow <= st.lastLayerZ + 1.5) { Bitmap f = snapshot(p); if (f != null) st.lastFrame = f; }
         }
 
         // status line for the ongoing notification
         boolean active = "printing".equals(now) || "paused".equals(now);
         if (active) {
             int pct = (int) Math.round(progress * 100);
-            String eta = progress > 0.01 ? " · " + fmtTime((long) (duration / progress - duration)) + " " + tr(this, "left", "van hátra") : "";
+            // remaining like Fluidd's slicer estimate; file progress as fallback
+            double rem = st.est > 0 ? Math.max(0, st.est - duration) : (progress > 0.01 ? duration / progress - duration : -1);
+            String eta = rem >= 0 ? " · " + fmtTime((long) rem) + " " + tr(this, "left", "van hátra")
+                    + " · ETA " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date(System.currentTimeMillis() + (long) rem * 1000)) : "";
             String what = "paused".equals(now) ? tr(this, "Paused", "Szünetel") : tr(this, "Printing", "Nyomtat");
             st.status = name + " · " + what + " " + pct + "%" + eta;
             st.progress = pct;
@@ -265,8 +305,10 @@ public class PrinterMonitorService extends Service {
             if (so == null || !so.optBoolean("enabled", true)) continue;
             boolean det = so.optBoolean("filament_detected", true);
             Boolean was = st.detected.get(s);
-            if (was != null && was && !det)
-                fire(p, notif, "runout", name, tr(this, "Filament runout", "Kifogyott a filament"), file);
+            // only while printing (or the poll that sees the runout pause) – not when swapping filament between prints
+            boolean printingNow = "printing".equals(now) || ("printing".equals(prev) && "paused".equals(now));
+            if (was != null && was && !det && printingNow)
+                fire(p, notif, "runout", name, tr(this, "Filament runout", "Kifogyott a filament"), file, null);
             st.detected.put(s, det);
         }
 
@@ -274,15 +316,42 @@ public class PrinterMonitorService extends Service {
         return "printing".equals(now) || "paused".equals(now);
     }
 
-    private void fire(JSONObject p, JSONObject notif, String ev, String title, String text, String file) {
+    private void fire(JSONObject p, JSONObject notif, String ev, String title, String text, String file, Bitmap frame) {
         JSONObject e = notif.optJSONObject("ev") != null ? notif.optJSONObject("ev").optJSONObject(ev) : null;
         if (e == null || !e.optBoolean("on")) return;
-        post(this, p, title + " – " + text, file, e.optBoolean("img"));
+        post(this, p, title + " – " + text, file, e.optBoolean("img"), frame);
+    }
+
+    private static boolean wantsImage(JSONObject notif, String ev) {
+        JSONObject e = notif.optJSONObject("ev") != null ? notif.optJSONObject("ev").optJSONObject(ev) : null;
+        return e != null && e.optBoolean("on") && e.optBoolean("img");
+    }
+
+    /** Readable text from print_stats.exception / exception_manager entries. */
+    static String alertText(Object o) {
+        if (o == null || o == JSONObject.NULL) return "";
+        if (o instanceof String) return ((String) o).trim();
+        if (o instanceof JSONObject) {
+            JSONObject e = (JSONObject) o;
+            if (e.length() == 0) return "";
+            for (String k : new String[]{"message", "msg", "reason", "description", "name"}) {
+                String v = e.optString(k, "");
+                if (!v.isEmpty()) return v;
+            }
+            if (e.has("code")) return "Code " + e.opt("code");
+            String j = e.toString();
+            return j.length() > 160 ? j.substring(0, 160) : j;
+        }
+        return String.valueOf(o);
     }
 
     // ---------------------------------------------------------------- helpers (also used by the test button)
 
     static void post(Context ctx, JSONObject p, String title, String text, boolean withImage) {
+        post(ctx, p, title, text, withImage, null);
+    }
+
+    static void post(Context ctx, JSONObject p, String title, String text, boolean withImage, Bitmap frame) {
         createChannels(ctx);
         Notification.Builder b = new Notification.Builder(ctx, CH_EVENTS)
                 .setSmallIcon(R.drawable.ic_stat)
@@ -291,7 +360,7 @@ public class PrinterMonitorService extends Service {
                 .setAutoCancel(true)
                 .setContentIntent(openApp(ctx));
         if (withImage) {
-            Bitmap bmp = snapshot(p);
+            Bitmap bmp = frame != null ? frame : snapshot(p);
             if (bmp == null && text != null && text.startsWith("#test")) b.setContentText(tr(ctx, "No camera image – set the snapshot URL in the printer settings", "Nincs kamerakép – add meg a snapshot címet a nyomtató beállításaiban"));
             else if (text != null && text.startsWith("#test")) b.setContentText(tr(ctx, "Notifications and camera image are working", "Az értesítés és a kamerakép működik"));
             if (bmp != null) {
