@@ -269,6 +269,24 @@ nav .lb{font-size:12px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .alertb{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,#e8262b 16%,transparent);border:1px solid color-mix(in srgb,#e8262b 55%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .alertb .ico{color:#e8262b;flex:none;margin-top:1px}.alertb b{display:block;font-size:14px}.alertb span{font-size:13px;color:var(--dim)}
+[data-card=status]{position:relative}
+.pbar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.pbar rect{fill:none;stroke-width:4}
+.pbar .tr{stroke:var(--line)}
+.pbar .fl{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .6s}
+.ch .pc{color:var(--teal);font-weight:800;margin-left:6px}
+.etah{font-size:13px;color:var(--dim);white-space:nowrap}.etah b{color:var(--ink);font-size:15px;margin-left:4px}
+.kv2{text-align:left;row-gap:10px;column-gap:12px;margin:10px 0 0}
+.kv2 .u{font-style:normal;font-size:11px;font-weight:600;color:var(--dim);margin-left:2px}
+@media(prefers-reduced-motion:reduce){.pbar .fl{transition:none}}
+.meshw{position:relative;margin:0 14px;height:min(300px,calc(100vw - 48px));background:var(--bg);border-radius:10px;overflow:hidden}
+.meshw svg{position:absolute;inset:0;width:100%;height:100%}
+.meshw .demo{position:absolute;inset:0;display:grid;place-items:center;margin:0}
+.meshw rect.c{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+.mleg{display:flex;align-items:center;gap:8px;padding:10px 16px 0;font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim)}
+.mgr{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2f6fde,#2bb3a3,#e6c619,#ff6a2a,#e8262b)}
+.mrng{font-size:13px;color:var(--dim);white-space:nowrap}.mrng b{color:var(--ink);font-size:15px;margin-left:4px}
+.mpt{margin:6px 16px 14px;font-size:13px;color:var(--dim);text-align:center}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;pointer-events:none;transition:opacity .3s}
 .demo{font-size:12px;color:var(--dim);text-align:center}
 @media(prefers-reduced-motion:reduce){.cam .tag i{animation:none}.bar b{transition:none}}
@@ -323,6 +341,7 @@ nav .lb{font-size:12px;font-weight:600}
  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="17" r="1.8" fill="currentColor"/><path d="M12 15V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8" fill="currentColor"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 22 20H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="currentColor"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -345,22 +364,18 @@ nav .lb{font-size:12px;font-weight:600}
   </section>
 
   <section class="card" data-card="status">
-   <div class="ch"><svg class="ico"><use href="#i-screen"/></svg><span class="t" id="state">Printing</span><span class="a" id="pct"></span></div>
+   <svg class="pbar hide" id="pbar" aria-hidden="true"><rect class="tr" id="pbarT" pathLength="100"/><rect class="fl" id="pbarF" pathLength="100"/></svg>
+   <div class="ch"><svg class="ico"><use href="#i-screen"/></svg><span class="t"><span id="state">Printing</span> <b class="pc" id="pct"></b></span><span class="etah" id="etaH"></span></div>
    <div class="prog" id="progBox">
     <div class="alertb hide" id="alertB"><svg class="ico"><use href="#i-warn"/></svg><div><b>Printer alert</b><span id="alertT"></span></div></div>
-    <div class="stat">
-     <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rb"/><circle cx="50" cy="50" r="42" class="rf" id="ringF" pathLength="100"/></svg><b id="ringT">0%</b></div>
-     <div class="sinfo">
-      <p class="file" id="file">—</p>
-      <div class="kv">
-       <div><small>Elapsed</small><span id="el">—</span></div>
-       <div><small>Remaining</small><span id="eta">—</span></div>
-       <div><small>Layer</small><span id="layer">—</span></div>
-       <div><small>Velocity</small><span id="pvel">—</span></div>
-       <div><small>Flow</small><span id="pflw">—</span></div>
-       <div><small>ETA</small><span id="petaT">—</span></div>
-      </div>
-     </div>
+    <p class="file" id="file">—</p>
+    <div class="kv kv2">
+     <div><small>Elapsed</small><span id="el">—</span></div>
+     <div><small>Slicer left</small><span id="remS">—</span></div>
+     <div><small>Calculated left</small><span id="remC">—</span></div>
+     <div><small>Layer</small><span id="layer">—</span></div>
+     <div><small>Velocity</small><span id="pvel">—</span></div>
+     <div><small>Flow</small><span id="pflw">—</span></div>
     </div>
     <div class="pbtn">
      <button id="pauseBtn"><svg class="ico"><use href="#i-pause"/></svg><span>Pause</span></button>
@@ -381,6 +396,13 @@ nav .lb{font-size:12px;font-weight:600}
    <div class="objmap"><svg id="objSvg"></svg></div>
    <button class="objtog" id="objTog"><span id="objTogT">Object list</span><svg class="ico" id="objTogI" style="width:18px"><use href="#i-up"/></svg></button>
    <div class="objlist hide" id="objList"></div>
+  </section>
+
+  <section class="card" data-card="mesh">
+   <div class="ch"><svg class="ico"><use href="#i-mesh"/></svg><span class="t">Bed mesh</span><span class="mrng" id="meshRng"></span></div>
+   <div class="meshw"><svg id="meshSvg"></svg><p class="demo" id="meshNone">No bed mesh loaded</p></div>
+   <div class="mleg"><span id="meshMin">—</span><i class="mgr"></i><span id="meshMax">—</span></div>
+   <p class="mpt" id="meshPt">Tap a point to see its value</p>
   </section>
 
   <section class="card" data-card="axis">
@@ -460,7 +482,7 @@ const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"']/g,c=>`&#
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 // ---- i18n ----
-const I18N={hu:{"Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista", "4 toolhead printer": "4 fejes nyomtató", "Show all hotends side by side": "Az összes hotend egymás mellett", "Toolhead": "Fej", "left": "van hátra", "Home all": "Mind home", "Gantry level": "Gantry szint", "Bed mesh": "Ágy mesh", "Motors off": "Motorok ki", "STOP": "STOP", "Dashboard": "Dashboard", "Velocity": "Fejsebesség", "Cavity": "Kamra", "Printer alert": "Nyomtató riasztás", "Printer alert (AI detection, tangle)": "Nyomtató riasztás (AI hibafelismerés, gubanc)", "tomorrow": "holnap", "ETA": "Kész"}};
+const I18N={hu:{"Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista", "4 toolhead printer": "4 fejes nyomtató", "Show all hotends side by side": "Az összes hotend egymás mellett", "Toolhead": "Fej", "left": "van hátra", "Home all": "Mind home", "Gantry level": "Gantry szint", "Bed mesh": "Ágy mesh", "Motors off": "Motorok ki", "STOP": "STOP", "Dashboard": "Dashboard", "Velocity": "Fejsebesség", "Cavity": "Kamra", "Printer alert": "Nyomtató riasztás", "Printer alert (AI detection, tangle)": "Nyomtató riasztás (AI hibafelismerés, gubanc)", "tomorrow": "holnap", "ETA": "Kész", "Remaining time": "Hátralévő idő", "Slicer": "Slicer", "Calculated": "Számolt", "Slicer left": "Slicer szerint", "Calculated left": "Számolt", "No bed mesh loaded": "Nincs betöltött ágy mesh", "Tap a point to see its value": "Koppints egy pontra az értékéért", "Range": "Eltérés", "Check for updates": "Frissítés keresése", "Installed version": "Telepített verzió", "Check automatically": "Automatikus keresés", "Once a day when the app opens": "Naponta egyszer, az app indításakor", "Could not check for updates": "Nem sikerült frissítést keresni", "You have the latest version": "A legújabb verzió van telepítve", "Update available": "Frissítés érhető el", "Skip": "Kihagyom", "Later": "Később", "Download": "Letöltés", "Downloading update…": "Frissítés letöltése…", "The app downloads it and opens the Android installer.": "Az app letölti, és megnyitja az Android telepítőt.", "Download failed": "A letöltés nem sikerült", "Could not open the installer": "Nem sikerült megnyitni a telepítőt"}};
 const LANGSET=store.get('lang','auto')==='en'?'en':'auto';
 const LANG=LANGSET!=='auto'?LANGSET:((window.KlipperBridge?.lang?.()||navigator.language||'en').toLowerCase().startsWith('hu')?'hu':'en');
 document.documentElement.lang=LANG;
@@ -504,7 +526,8 @@ let step=store.get('step',10);
 // ---- state ----
 const S={state:'standby',file:'',progress:0,elapsed:0,layer:[0,0],pos:[0,0,0],homed:'',speed:100,flow:100,heaters:{},fans:{},macros:[],log:[],
  extruders:[],tool:'extruder',objects:[],excluded:[],curObj:null,bed:[0,0,250,250],hasExclude:false};
-if(DEMO){S.meta={estimated_time:7900,first_layer_height:.2,layer_height:.2};Object.assign(S,{state:'printing',file:'CANVAS_benchy_PLA_0.2mm.gcode',progress:.37,elapsed:2780,layer:[42,120],pos:[128.4,131.2,8.4],homed:'xyz',
+if(DEMO){S.hasMesh=true;S.mesh={profile_name:'default',mesh_min:[44.9,30.4],mesh_max:[226.1,241.5],probed_matrix:Array.from({length:9},(_,r)=>Array.from({length:8},(_,c)=>+(-.08-.035*c+.02*Math.sin(r/1.5)-.012*Math.abs(r-4)*(c>4?1:.3)+(r>7?.06:0)).toFixed(3)))};
+ S.meta={estimated_time:7900,first_layer_height:.2,layer_height:.2};Object.assign(S,{state:'printing',file:'CANVAS_benchy_PLA_0.2mm.gcode',progress:.37,elapsed:2780,layer:[42,120],pos:[128.4,131.2,8.4],homed:'xyz',
  heaters:{extruder:{n:'Hotend',t:219.6,g:220,h:[]},extruder1:{n:'Hotend',t:170.2,g:170,h:[]},extruder2:{n:'Hotend',t:24.5,g:0,h:[]},extruder3:{n:'Hotend',t:24.1,g:0,h:[]},
   heater_bed:{n:'Bed',t:60.2,g:60,h:[]},'temperature_sensor cavity':{n:'Cavity',t:33.3,g:0,h:[],ro:true},'tmc2240 stepper_x':{n:'X driver',t:56,g:0,h:[],ro:true,drv:true},'tmc2240 stepper_y':{n:'Y driver',t:55,g:0,h:[],ro:true,drv:true}},
  extruders:['extruder','extruder1','extruder2','extruder3'],tool:'extruder',hasExclude:true,bed:[0,0,270,270],curObj:'BENCHY_1',excluded:['CALIB_CUBE'],
@@ -525,7 +548,10 @@ const cap=x=>x.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
 let OBJ='',discovered=false;
 // Snapmaker-style error info: print_stats.exception / exception_manager.exceptions (AI defect detection, tangle, ...)
 // remaining time like Fluidd's "slicer" estimate: slicer total time minus print time; file progress as fallback
-function remaining(){const est=S.meta?.estimated_time;if(est>0)return Math.max(0,est-S.elapsed);return S.progress>.01?S.elapsed/S.progress-S.elapsed:null}
+function remSlicer(){const est=S.meta?.estimated_time;return est>0?Math.max(0,est-S.elapsed):null}
+function remCalc(){return S.progress>.01?S.elapsed/S.progress-S.elapsed:null}
+// ETA uses the slicer estimate; once that runs out (0) while still printing, it switches to the calculated one
+function remaining(){const s=remSlicer();return s!=null&&s>0?s:remCalc()}
 function etaText(sec){if(sec==null)return'—';const d=new Date(Date.now()+sec*1000),n=new Date();
  const hm=d.toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit',hour12:false});
  const days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
@@ -543,7 +569,7 @@ async function discover(){ // read what this printer has: heaters, sensors, fans
  S.heaters={};S.fans={};
  S.extruders=objs.filter(o=>/^extruder\d*$/.test(o)).sort((a,b)=>(+a.slice(8)||0)-(+b.slice(8)||0));
  for(const e of S.extruders)S.heaters[e]={n:'Hotend',t:0,g:0,h:[]};
- S.hasExclude=objs.includes('exclude_object');S.hasExc=objs.includes('exception_manager');
+ S.hasExclude=objs.includes('exclude_object');S.hasExc=objs.includes('exception_manager');S.hasMesh=objs.includes('bed_mesh');S.meshAt=0;
  S.runout=objs.filter(o=>/^filament_(switch|motion)_sensor /.test(o));
  if(objs.includes('heater_bed'))S.heaters.heater_bed={n:'Bed',t:0,g:0,h:[]};
  for(const o of objs){const m=o.match(/^(heater_generic|temperature_sensor) (.+)$/);if(m)S.heaters[o]={n:cap(m[2]),t:0,g:0,h:[],ro:m[1]==='temperature_sensor',drv:/driver|tmc/i.test(m[2])}}
@@ -553,6 +579,9 @@ async function discover(){ // read what this printer has: heaters, sensors, fans
  S.macros=objs.filter(o=>/^gcode_macro [^_]/.test(o)).map(o=>o.slice(12).toUpperCase()).sort();
  OBJ=['print_stats','virtual_sdcard','toolhead','gcode_move','motion_report',...(S.hasExclude?['exclude_object']:[]),...(S.hasExc?['exception_manager']:[]),...Object.keys(S.heaters),...Object.keys(S.fans)].map(encodeURIComponent).join('&');
  renderMacros();discovered=true}
+async function fetchMesh(){ // bed mesh changes rarely: read it every 30 s
+ if(!S.hasMesh||Date.now()-S.meshAt<30000)return;S.meshAt=Date.now();
+ try{const m=(await api('/printer/objects/query?bed_mesh')).result.status.bed_mesh;S.mesh=m&&m.probed_matrix?.length&&m.probed_matrix[0]?.length?m:null;renderMesh()}catch{}}
 async function poll(){
  if(DEMO){demoTick();render();return}
  if(!printers.length)return;
@@ -570,6 +599,7 @@ async function poll(){
   S.speed=Math.round((d.gcode_move?.speed_factor||1)*100);S.flow=Math.round((d.gcode_move?.extrude_factor||1)*100);
   for(const k in S.heaters)if(d[k]){const h=S.heaters[k];h.t=d[k].temperature??null;if(h.t==null||(h.drv&&!h.t)){h.t=null;continue}h.g=d[k].target||0;h.h.push(h.t);h.h.length>60&&h.h.shift();if(h.h.length<2)h.h.push(h.t)}
   for(const k in S.fans)if(d[k])S.fans[k].v=d[k].speed;
+  fetchMesh();
   $('#conn').classList.remove('off');
  }catch(e){$('#conn').classList.add('off');discovered=false}
  render();
@@ -626,11 +656,11 @@ function render(){
  const active=['printing','paused'].includes(S.state);
  $('#state').textContent=stName[S.state]||S.state;
  $('#progBox').classList.toggle('hide',!active&&S.state!=='complete');
- $('#pct').textContent='';
+ $('#pct').textContent=active?Math.round(S.progress*100)+'%':'';
  $('#alertB').classList.toggle('hide',!S.alert);$('#alertT').textContent=S.alert||'';
- $('#file').textContent=S.file;$('#ringF').style.strokeDashoffset=100-S.progress*100;$('#ringT').textContent=Math.round(S.progress*100)+'%';
+ $('#file').textContent=S.file;$('#pbar').classList.toggle('hide',!active);$('#pbarF').style.strokeDashoffset=100-S.progress*100;
  $('#sub').textContent=t(stName[S.state]||S.state)+(active?` · ${Math.round(S.progress*100)}%`+(remaining()!=null?` · ${fmt(remaining())} ${t('left')}`:''):'');
- $('#el').textContent=fmt(S.elapsed);const rem=active?remaining():null;$('#eta').textContent=rem!=null?fmt(rem):'—';$('#petaT').textContent=active?etaText(rem):'—';
+ $('#el').textContent=fmt(S.elapsed);const rs=active?remSlicer():null,rc=active?remCalc():null,rem=active?remaining():null;$('#remS').textContent=rs!=null?fmt(rs):'—';$('#remC').textContent=rc!=null?fmt(rc):'—';$('#etaH').innerHTML=active&&rem!=null?'ETA<b>'+esc(etaText(rem))+'</b>':'';
  $('#layer').textContent=S.layer[1]?`${S.layer[0]} / ${S.layer[1]}`:'—';
  $('#pvel').innerHTML=S.vel!=null?(+S.vel).toFixed(0)+'<i class="u">mm/s</i>':'—';$('#pflw').innerHTML=S.evel!=null?(Math.max(0,+S.evel)*FIL_AREA).toFixed(1)+'<i class="u">mm³/s</i>':'—';
  document.querySelector('.pbtn').classList.toggle('hide',!active);
@@ -660,7 +690,28 @@ function render(){
  renderObjects();
  if(ov.querySelector('#toolList'))toolList();
 }
+{const card=document.querySelector('[data-card=status]'),sv=$('#pbar');
+ const fit=()=>{const W=card.clientWidth,H=card.clientHeight;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  for(const r of sv.querySelectorAll('rect')){r.setAttribute('x',2);r.setAttribute('y',2);r.setAttribute('width',Math.max(0,W-4));r.setAttribute('height',Math.max(0,H-4));r.setAttribute('rx',13)}};
+ const pbRO=new ResizeObserver(fit);pbRO.observe(card);}
 let objOpen=store.get('objOpen',false);
+let meshSel=null;
+const meshCol=f=>{const st=[[47,111,222],[43,179,163],[230,198,25],[255,106,42],[232,38,43]];f=Math.max(0,Math.min(1,f))*(st.length-1);const i=Math.min(st.length-2,Math.floor(f)),u=f-i;
+ return 'rgb('+st[i].map((v,k)=>Math.round(v+(st[i+1][k]-v)*u)).join(',')+')'};
+function renderMesh(){
+ const card=document.querySelector('[data-card=mesh]');card.classList.toggle('hide',!S.hasMesh);if(!S.hasMesh)return;
+ const m=S.mesh,svg=$('#meshSvg');$('#meshNone').classList.toggle('hide',!!m);
+ if(!m){svg.innerHTML='';$('#meshRng').textContent='';$('#meshMin').textContent=$('#meshMax').textContent='—';return}
+ const M=m.probed_matrix,R=M.length,C=M[0].length,flat=M.flat(),lo=Math.min(...flat),hi=Math.max(...flat),sp=hi-lo||1;
+ const[x0,y0]=m.mesh_min||[0,0],[x1,y1]=m.mesh_max||[C-1,R-1],W=x1-x0||1,H=y1-y0||1,cw=W/(C-1||1),chh=H/(R-1||1);
+ svg.setAttribute('viewBox',`${-cw/2} ${-chh/2} ${W+cw} ${H+chh}`);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+ let h='';for(let r=0;r<R;r++)for(let c=0;c<C;c++){const v=M[r][c];
+  h+=`<rect class="c" data-mr="${r}" data-mc="${c}" x="${(c*cw-cw/2).toFixed(2)}" y="${((R-1-r)*chh-chh/2).toFixed(2)}" width="${cw.toFixed(2)}" height="${chh.toFixed(2)}" fill="${meshCol((v-lo)/sp)}"/>`}
+ if(meshSel&&M[meshSel[0]]){const[r,c]=meshSel;h+=`<rect x="${(c*cw-cw/2).toFixed(2)}" y="${((R-1-r)*chh-chh/2).toFixed(2)}" width="${cw.toFixed(2)}" height="${chh.toFixed(2)}" fill="none" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`}
+ svg.innerHTML=h;
+ $('#meshMin').textContent=lo.toFixed(3);$('#meshMax').textContent=hi.toFixed(3);
+ $('#meshRng').innerHTML=(m.profile_name?esc(m.profile_name)+' · ':'')+t('Range')+'<b>'+(hi-lo).toFixed(3)+' mm</b>';
+ if(meshSel&&M[meshSel[0]]){const[r,c]=meshSel;$('#meshPt').textContent=`X ${(x0+c*cw).toFixed(1)} · Y ${(y0+r*chh).toFixed(1)} → ${M[r][c].toFixed(3)} mm`}}
 function renderObjects(){
  const card=document.querySelector('[data-card=objects]'),show=S.hasExclude&&S.objects.length>0;
  card.classList.toggle('hide',!show);if(!show)return;
@@ -700,6 +751,7 @@ function log(t){S.log.push(t);S.log.length>200&&S.log.shift();const c=$('#consol
 
 // ---- ui helpers ----
 const toast=t=>{const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1800)};
+window.toast=m=>toast(t(m)); // used by the native side
 const ov=$('#overlay');const close=()=>ov.innerHTML='';
 function sheet(html){ov.innerHTML=`<div class="scrim" data-close>${'<div class="sheet">'+html+'</div>'}</div>`}
 function confirmBox(title,txt,ok,cls='p'){sheet(`<h3>${esc(title)}</h3><p style="color:var(--dim);margin:0">${esc(txt)}</p><div class="act"><button data-close>Cancel</button><button class="${cls}" id="okBtn">OK</button></div>`);$('#okBtn').onclick=()=>{close();ok()}}
@@ -728,8 +780,8 @@ function toolList(){ // all hotends of a multi-tool printer
 function toolSheet(){sheet(`<h3>${t('Hotends')}</h3><div id="toolList"></div><div class="act"><button class="p" data-close>${t('Done')}</button></div>`);toolList()}
 
 // ---- card layout ----
-const CARDS={camera:'Camera',status:'Print status',temps:'Temperatures',objects:'Exclude objects',axis:'Move axis',fans:'Fans',speed:'Speed & flow',extruder:'Extruder',macros:'Macros',console:'Console'};
-const DEF_LAYOUT={dash:['camera','status','temps','objects','axis'],ctrl:['fans','speed','extruder','macros','console'],off:[]};
+const CARDS={camera:'Camera',status:'Print status',temps:'Temperatures',objects:'Exclude objects',mesh:'Bed mesh',axis:'Move axis',fans:'Fans',speed:'Speed & flow',extruder:'Extruder',macros:'Macros',console:'Console'};
+const DEF_LAYOUT={dash:['camera','status','temps','objects','axis','mesh'],ctrl:['fans','speed','extruder','macros','console'],off:[]};
 let LAYOUT=store.get('layout',DEF_LAYOUT);
 function fixLayout(){const all=[...LAYOUT.dash,...LAYOUT.ctrl];for(const tab of ['dash','ctrl'])for(const c of DEF_LAYOUT[tab])if(!all.includes(c))LAYOUT[tab].push(c);
  for(const tab of ['dash','ctrl'])LAYOUT[tab]=LAYOUT[tab].filter(c=>CARDS[c]);LAYOUT.off=(LAYOUT.off||[]).filter(c=>CARDS[c])}
@@ -766,6 +818,32 @@ function notifSheet(){
  ov.querySelectorAll('[data-non]').forEach(b=>b.onchange=()=>{(NOTIF.ev[b.dataset.non]||={}).on=b.checked;syncNative()});
  ov.querySelectorAll('[data-nimg]').forEach(b=>b.onchange=()=>{(NOTIF.ev[b.dataset.nimg]||={}).img=b.checked;syncNative()});
  $('#nTest').onclick=()=>{if(!window.KlipperBridge)return toast(t('Only works in the app'));KlipperBridge.requestNotifPermission();KlipperBridge.testNotif(cur);toast(t('Test notification sent'))}}
+
+// ---- in-app update check (GitHub releases) ----
+const REPO='warloo93/klipper-dashboard';
+const APP_VERSION=(()=>{try{return window.KlipperBridge?.version?.()||'2.0.5'}catch{return'2.0.5'}})();
+const verNum=v=>String(v).replace(/^v/i,'').split(/[.-]/).map(x=>parseInt(x)||0);
+const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+async function checkUpdate(manual){
+ if(!manual&&(!store.get('updAuto',true)||Date.now()-store.get('updAt',0)<864e5))return;
+ store.set('updAt',Date.now());
+ let rel;
+ if(DEMO)rel={tag_name:'v2.1.0',body:'- Bed mesh card\n- In-app update check',html_url:'https://github.com/'+REPO+'/releases/latest',assets:[{name:'KlipperDashboard-v2.1.0.apk',browser_download_url:'https://github.com/'+REPO+'/releases/latest'}]};
+ else try{rel=await (await fetch('https://api.github.com/repos/'+REPO+'/releases/latest')).json()}catch{if(manual)toast(t('Could not check for updates'));return}
+ if(!rel?.tag_name){if(manual)toast(t('Could not check for updates'));return}
+ if(!newer(rel.tag_name,APP_VERSION)){if(manual)toast(t('You have the latest version'));return}
+ if(!manual&&store.get('updSkip','')===rel.tag_name)return;
+ const apk=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name)),url=apk?.browser_download_url||rel.html_url;
+ const notes=String(rel.body||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8);
+ sheet(`<h3>${t('Update available')}</h3>
+  <p style="margin:0 0 8px"><b>${esc(rel.tag_name)}</b> <span style="color:var(--dim)">· ${t('Installed version')}: ${esc(APP_VERSION)}</span></p>
+  ${notes.length?`<div class="console" style="height:auto;max-height:160px;margin:0;font-family:inherit;font-size:13px">${notes.map(esc).join('<br>')}</div>`:''}
+  <p class="demo" style="margin:8px 0 0">${t('The app downloads it and opens the Android installer.')}</p>
+  <div class="act"><button id="updSkip">${t('Skip')}</button><button data-close>${t('Later')}</button><button class="p" id="updGo">${t('Download')}</button></div>`);
+ $('#updSkip').onclick=()=>{store.set('updSkip',rel.tag_name);close()};
+ $('#updGo').onclick=()=>{close();const fn=apk?.name||('KlipperDashboard-'+rel.tag_name+'.apk');
+  if(window.KlipperBridge?.downloadUpdate&&apk){KlipperBridge.downloadUpdate(url,fn);toast(t('Downloading update…'))}
+  else if(window.KlipperBridge)KlipperBridge.openUrl(url);else{toast(t('Downloading update…'))}}}
 
 function drawer(){
  ov.innerHTML=`<div class="scrim" data-close></div><aside class="drawer"><h2>Printers</h2>
@@ -806,10 +884,12 @@ function settingsSheet(){
   <button class="pr" id="layBtn" style="padding:12px 0"><svg class="ico"><use href="#i-dash"/></svg><div>Dashboard layout<small>${t('Reorder, show or hide cards')}</small></div></button>
   <button class="pr" id="notBtn" style="padding:12px 0"><svg class="ico"><use href="#i-bell"/></svg><div>Notifications<small>${NOTIF.on?t('On'):t('Off')}</small></div></button>
   <div class="nrow" style="grid-template-columns:1fr auto"><div>${t('Quick actions button')}<small>${t('Round button for restart / save config')}</small></div><input type="checkbox" class="sw2" id="fabOn" ${store.get('fab',false)?'checked':''}></div>
+  <button class="pr" id="updBtn" style="padding:12px 0"><svg class="ico"><use href="#i-dl"/></svg><div>${t('Check for updates')}<small>${t('Installed version')}: ${esc(APP_VERSION)}</small></div></button>
+  <div class="nrow" style="grid-template-columns:1fr auto"><div>${t('Check automatically')}<small>${t('Once a day when the app opens')}</small></div><input type="checkbox" class="sw2" id="updAuto" ${store.get('updAuto',true)?'checked':''}></div>
   <p class="lbl">Appearance</p>
   <div class="seg"><button data-mode="dark" class="${mode==='dark'?'on':''}"><svg class="ico"><use href="#i-moon"/></svg>Dark</button><button data-mode="light" class="${mode==='light'?'on':''}"><svg class="ico"><use href="#i-sun"/></svg>Light</button></div>
   <div class="act"><button class="p" data-close>Done</button></div>`);
- $('#layBtn').onclick=layoutSheet;$('#fabOn').onchange=e=>{store.set('fab',e.target.checked);$('#fab').classList.toggle('hide',!e.target.checked)};$('#notBtn').onclick=notifSheet;
+ $('#layBtn').onclick=layoutSheet;$('#updBtn').onclick=()=>checkUpdate(true);$('#updAuto').onchange=e=>store.set('updAuto',e.target.checked);$('#fabOn').onchange=e=>{store.set('fab',e.target.checked);$('#fab').classList.toggle('hide',!e.target.checked)};$('#notBtn').onclick=notifSheet;
  ov.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{store.set('lang',b.dataset.lang);location.reload()});
  ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;applyTheme();settingsSheet()});
 }
@@ -844,6 +924,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.fan){const k=t.dataset.fan,v=t.value/100;S.fans[k].v=v;gcode(k==='fan'?`M106 S${Math.round(v*255)}`:`SET_FAN_SPEED FAN=${k.split(' ')[1]} SPEED=${v.toFixed(2)}`)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.fan)t.closest('.row').previousElementSibling.querySelector('output').textContent=t.value+'%';});
 $('#objTog').onclick=()=>{objOpen=!objOpen;store.set('objOpen',objOpen);renderObjects()};
+$('#meshSvg').addEventListener('click',e=>{const c=e.target.closest('rect[data-mr]');if(!c)return;meshSel=[+c.dataset.mr,+c.dataset.mc];renderMesh()});
 $('#gcForm').onsubmit=e=>{e.preventDefault();const v=$('#gcIn').value.trim();if(v){gcode(v);$('#gcIn').value=''}};
 // pinch to zoom, drag to pan, double-tap to zoom in / reset
 {const cam=$('#cam');let z=1,tx=0,ty=0,st=null,lastTap=0;
@@ -870,7 +951,7 @@ window.appResume=()=>{const n=Date.now();if(n-(appResume.t||0)<1500)return;appRe
 document.addEventListener('visibilitychange',()=>document.hidden?appPause():appResume());
 window.appBack=()=>{if(ov.innerHTML){close();return true}if(!$('#tab-ctrl').classList.contains('hide')){document.querySelector('nav [data-tab=dash]').click();return true}return false};
 $('#demoNote').classList.toggle('hide',!DEMO);
-$('#fab').classList.toggle('hide',!store.get('fab',false));applyLayout();syncNative();render();switched();setInterval(poll,1000);
+$('#fab').classList.toggle('hide',!store.get('fab',false));renderMesh();applyLayout();syncNative();render();switched();setInterval(poll,1000);setTimeout(()=>checkUpdate(false),4000);
 const loop=()=>{ct++;if(!$('#demoCam').classList.contains('hide'))drawCam();setTimeout(()=>requestAnimationFrame(loop),66)};loop();
 log('// Klipper Dashboard ready');
 }

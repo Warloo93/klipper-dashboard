@@ -4,6 +4,12 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.os.Environment;
+import android.provider.Settings;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -120,12 +126,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pendingApk != null && canInstall()) { Uri u = pendingApk; pendingApk = null; openInstaller(u); }
         web.onResume();
         web.evaluateJavascript("window.appResume && appResume()", null); // reconnect camera right away
     }
 
     @Override
-    protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    protected void onDestroy() {
+        if (downloadDone != null) try { unregisterReceiver(downloadDone); } catch (Exception ignored) { }
+        web.destroy();
+        super.onDestroy();
+    }
 
     @SuppressWarnings("deprecation")
     @Override
@@ -183,12 +194,77 @@ public class MainActivity extends Activity {
     }
 
     /** Available in JavaScript as window.KlipperBridge */
+    // ---- in-app update: download the APK with DownloadManager, then open Android's installer ----
+    private long updateDownloadId = -1;
+    private Uri pendingApk;          // downloaded APK waiting for the "install unknown apps" permission
+    private BroadcastReceiver downloadDone;
+
+    private boolean canInstall() {
+        return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+    }
+
+    private void openInstaller(Uri apk) {
+        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(apk, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); } catch (Exception e) { toastJs("Could not open the installer"); }
+    }
+
+    private void toastJs(String msg) {
+        runOnUiThread(() -> web.evaluateJavascript("window.toast&&toast(" + org.json.JSONObject.quote(msg) + ")", null));
+    }
+
+    @SuppressLint({"UnspecifiedRegisterReceiverFlag", "WrongConstant"})
+    private void downloadUpdate(String url, String fileName) {
+        DownloadManager dm = getSystemService(DownloadManager.class);
+        DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url))
+                .setTitle(fileName)
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, fileName);
+        updateDownloadId = dm.enqueue(r);
+        if (downloadDone == null) {
+            downloadDone = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent in) {
+                    long id = in.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                    if (id != updateDownloadId) return;
+                    Uri apk = dm.getUriForDownloadedFile(id);
+                    if (apk == null) { toastJs("Download failed"); return; }
+                    if (canInstall()) openInstaller(apk);
+                    else { // one-time: allow this app to install updates
+                        pendingApk = apk;
+                        startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                    }
+                }
+            };
+            IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(downloadDone, f, Context.RECEIVER_EXPORTED);
+            else registerReceiver(downloadDone, f);
+        }
+    }
+
     private class Bridge {
         @JavascriptInterface
         public String lang() { return Locale.getDefault().toLanguageTag(); }
 
+        /** Installed app version (versionName), for the in-app update check. */
+        @JavascriptInterface
+        public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception e) { return "0"; }
+        }
+
         @JavascriptInterface
         public void openUrl(String url) { runOnUiThread(() -> openExternal(url)); }
+
+        /** Downloads the update APK and opens the system installer when done. */
+        @JavascriptInterface
+        public void downloadUpdate(String url, String fileName) {
+            runOnUiThread(() -> {
+                try { MainActivity.this.downloadUpdate(url, fileName); }
+                catch (Exception e) { openExternal(url); } // fallback: browser
+            });
+        }
 
         /** Printers + notification settings for the background service. */
         @JavascriptInterface

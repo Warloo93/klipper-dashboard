@@ -18,17 +18,22 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 ## Features
 
 - **Live WebRTC camera** with low latency. Supports camera-streamer (Crowsnest, Snapmaker U1 extended firmware) and go2rtc (e.g. Frigate)
-- **Push notifications** for first layer done, print done, filament runout, pause and error. Each one can include a camera snapshot
+- **Push notifications** for first layer done, print done (snapshot taken before the bed drops), filament runout, pause and error. Each one can include a camera snapshot
 - **Print status in the notification bar** shows percentage, time left and a progress bar
 - **Several printers** you can switch between in one tap
 - **Temperatures** with ring gauges and presets
 - **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked
 - **Exclude objects** from a bed map while printing
+- **Bed mesh** heatmap with range and per-point values
+- **In-app updates**: checks GitHub releases, downloads the new APK and opens the installer
 - **Axis control** with a jog dial, per-axis homed indicator, home all and motors off
 - **Fans** with ring gauges, **speed and flow** (±1 / 5 / 10 %), extrude and retract, macros and a G-code console
 - **Customizable dashboard** where you reorder, hide or move cards between tabs
 - **Dark and light mode**
 - **Languages:** English, plus Hungarian picked automatically from the phone's language
+- **Remaining time** from the slicer estimate and calculated from progress, side by side, plus an **ETA** clock
+- **Live velocity** (mm/s) and **volumetric flow** (mm³/s) while printing
+- **Printer alerts** (e.g. Snapmaker AI defect detection, filament tangle) as notifications with a snapshot
 - Layer number is worked out from Z and the file's layer heights when the slicer doesn't report it
 
 ## Install
@@ -74,7 +79,9 @@ If notifications stop after a while, set the app's battery usage to *Unrestricte
 **Build:** open the folder in Android Studio and use Build → Build APK(s), or run `./gradlew assembleRelease`.
 Every push also builds an APK with GitHub Actions (Actions tab → latest run → *KlipperDashboard-apk*).
 
-The release build is signed with the debug key so it installs directly. Use your own signing key for store releases.
+All builds are signed with the key in `app/signing/` so updates install over each other (also builds from GitHub Actions). It is a public development key: use your own private key for store releases.
+
+**Releases:** the in-app update check reads the latest GitHub release. Tag it like `v2.0.5` and attach the `.apk`.
 
 ## License
 

@@ -48,6 +48,8 @@ public class PrinterMonitorService extends Service {
         String state;               // last print_stats.state
         boolean sawFirstLayer, firstLayerSent;
         int layer2Count;            // consecutive polls on layer >= 2 (filters out z-hops)
+        int lastLayer = -1;         // layer at the previous successful poll (-1 after a connection gap)
+        String jobFile = "";        // file of the current job, to reset per-job flags
         String metaFile;            // file whose metadata we have
         double flh, lh;             // first layer height, layer height from Moonraker metadata
         double est;                 // slicer estimated print time (s)
@@ -165,6 +167,7 @@ public class PrinterMonitorService extends Service {
                     PState st = states.get(p.optString("url"));
                     if (st != null) {
                         st.sensors = null; // rediscover after reconnect
+                        st.lastLayer = -1; // connection gap: don't report stale first-layer events
                         st.status = p.optString("name") + " · " + tr(this, "offline", "nem elérhető");
                         st.progress = -1;
                     }
@@ -246,15 +249,23 @@ public class PrinterMonitorService extends Service {
                 fire(p, notif, "error", name, tr(this, "Print cancelled", "Nyomtatás megszakítva"), file, null);
         }
 
+        // new job (other file) = fresh per-job flags, even if a state change was missed while offline
+        if (!file.isEmpty() && !file.equals(st.jobFile)) {
+            st.jobFile = file; st.sawFirstLayer = false; st.firstLayerSent = false; st.layer2Count = 0;
+        }
         if ("printing".equals(now)) {
             if (layer == 1) { st.sawFirstLayer = true; st.layer2Count = 0; }
             if (layer >= 2) st.layer2Count++;
-            // exact layer info: second layer started = done; Z estimate: confirm on 2 polls (z-hops)
-            if (st.sawFirstLayer && st.layer2Count >= (exactLayers ? 1 : 2) && !st.firstLayerSent) {
+            // only right at the layer 1 -> 2 change, seen without a connection gap;
+            // after reconnecting mid-print (e.g. at layer 30) the event is stale and is skipped
+            boolean fresh = st.lastLayer >= 1 && layer <= 3;
+            if (st.sawFirstLayer && fresh && st.layer2Count >= (exactLayers ? 1 : 2) && !st.firstLayerSent) {
                 st.firstLayerSent = true;
                 fire(p, notif, "first_layer", name, tr(this, "First layer done", "Első réteg kész"), file, null);
             }
+            if (layer > 3) st.firstLayerSent = true; // past the point: never send late
         }
+        st.lastLayer = layer;
 
         // printer alerts: AI defect detection, filament tangle and other errors (Snapmaker exception info)
         String alert = alertText(ps != null ? ps.opt("exception") : null);
@@ -281,8 +292,9 @@ public class PrinterMonitorService extends Service {
         boolean active = "printing".equals(now) || "paused".equals(now);
         if (active) {
             int pct = (int) Math.round(progress * 100);
-            // remaining like Fluidd's slicer estimate; file progress as fallback
-            double rem = st.est > 0 ? Math.max(0, st.est - duration) : (progress > 0.01 ? duration / progress - duration : -1);
+                        double remS = st.est > 0 ? Math.max(0, st.est - duration) : -1;
+            double remC = progress > 0.01 ? duration / progress - duration : -1;
+            double rem = remS > 0 ? remS : remC; // slicer estimate; calculated once the slicer one runs out
             String eta = rem >= 0 ? " · " + fmtTime((long) rem) + " " + tr(this, "left", "van hátra")
                     + " · ETA " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date(System.currentTimeMillis() + (long) rem * 1000)) : "";
             String what = "paused".equals(now) ? tr(this, "Paused", "Szünetel") : tr(this, "Printing", "Nyomtat");

@@ -10,15 +10,27 @@ android {
         applicationId = "com.klipperdash.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.0.2"
+        versionCode = 17
+        versionName = "2.0.5"
+    }
+
+    // One fixed key for every build (here, Android Studio, GitHub Actions), so updates install over each other.
+    signingConfigs {
+        create("app") {
+            storeFile = file("signing/klipperdash.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the APK installs directly. Use your own key before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("app")
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("app")
         }
     }
     compileOptions {
