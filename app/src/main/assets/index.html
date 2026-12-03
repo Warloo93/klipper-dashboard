@@ -279,14 +279,20 @@ nav .lb{font-size:12px;font-weight:600}
 .kv2{text-align:left;row-gap:10px;column-gap:12px;margin:10px 0 0}
 .kv2 .u{font-style:normal;font-size:11px;font-weight:600;color:var(--dim);margin-left:2px}
 @media(prefers-reduced-motion:reduce){.pbar .fl{transition:none}}
-.meshw{position:relative;margin:0 14px;height:min(300px,calc(100vw - 48px));background:var(--bg);border-radius:10px;overflow:hidden}
-.meshw svg{position:absolute;inset:0;width:100%;height:100%}
-.meshw .demo{position:absolute;inset:0;display:grid;place-items:center;margin:0}
-.meshw rect.c{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
-.mleg{display:flex;align-items:center;gap:8px;padding:10px 16px 0;font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim)}
-.mgr{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2f6fde,#2bb3a3,#e6c619,#ff6a2a,#e8262b)}
+.m3{position:relative;margin:0 14px;height:340px;background:var(--bg);border-radius:12px;overflow:hidden}
+.m3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.m3 .demo{position:absolute;inset:0;display:grid;place-items:center;margin:0}
+.mbar{position:absolute;left:10px;top:14px;bottom:14px;width:46px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;z-index:1;pointer-events:none}
+.mbar i{flex:1;width:10px;border-radius:5px;background:linear-gradient(#a50026,#d73027,#f46d43,#fdae61,#fee090,#e0f3f8,#abd9e9,#74add1,#4575b4,#313695)}
+.mwarn{margin:0 16px 10px;font-size:13px;color:var(--red)}
 .mrng{font-size:13px;color:var(--dim);white-space:nowrap}.mrng b{color:var(--ink);font-size:15px;margin-left:4px}
-.mpt{margin:6px 16px 14px;font-size:13px;color:var(--dim);text-align:center}
+.mpt{margin:8px 16px 4px;font-size:12px;color:var(--dim);text-align:center}
+.mprof{padding:4px 14px 8px}
+.mprof .pr2{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.mprof .pr2:last-child{border-bottom:0}
+.mprof .pr2 span{flex:1;font-weight:600}.mprof .pr2 small{color:var(--teal);font-weight:700;margin-right:6px}
+.mprof .pr2 button{height:38px;padding:0 16px;border-radius:9px;background:var(--blue);color:var(--bink);font-weight:700}
+#meshCal{background:var(--line);color:var(--ink)}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;pointer-events:none;transition:opacity .3s}
 .demo{font-size:12px;color:var(--dim);text-align:center}
 @media(prefers-reduced-motion:reduce){.cam .tag i{animation:none}.bar b{transition:none}}
@@ -400,9 +406,15 @@ nav .lb{font-size:12px;font-weight:600}
 
   <section class="card" data-card="mesh">
    <div class="ch"><svg class="ico"><use href="#i-mesh"/></svg><span class="t">Bed mesh</span><span class="mrng" id="meshRng"></span></div>
-   <div class="meshw"><svg id="meshSvg"></svg><p class="demo" id="meshNone">No bed mesh loaded</p></div>
-   <div class="mleg"><span id="meshMin">—</span><i class="mgr"></i><span id="meshMax">—</span></div>
-   <p class="mpt" id="meshPt">Tap a point to see its value</p>
+   <p class="mwarn hide" id="meshWarn">No mesh active – showing saved profile points. Load it to apply.</p>
+   <div class="m3">
+    <div class="mbar"><span id="meshMax">—</span><i></i><span id="meshMin">—</span></div>
+    <canvas id="meshCv"></canvas>
+    <p class="demo" id="meshNone">No bed mesh</p>
+   </div>
+   <p class="mpt">Drag to rotate · pinch to zoom · double-tap to reset</p>
+   <div class="mprof" id="meshProf"></div>
+   <div class="ext" style="padding-top:2px"><button id="meshCal">Run BED_MESH_CALIBRATE</button></div>
   </section>
 
   <section class="card" data-card="axis">
@@ -482,7 +494,7 @@ const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"']/g,c=>`&#
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 // ---- i18n ----
-const I18N={hu:{"Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista", "4 toolhead printer": "4 fejes nyomtató", "Show all hotends side by side": "Az összes hotend egymás mellett", "Toolhead": "Fej", "left": "van hátra", "Home all": "Mind home", "Gantry level": "Gantry szint", "Bed mesh": "Ágy mesh", "Motors off": "Motorok ki", "STOP": "STOP", "Dashboard": "Dashboard", "Velocity": "Fejsebesség", "Cavity": "Kamra", "Printer alert": "Nyomtató riasztás", "Printer alert (AI detection, tangle)": "Nyomtató riasztás (AI hibafelismerés, gubanc)", "tomorrow": "holnap", "ETA": "Kész", "Remaining time": "Hátralévő idő", "Slicer": "Slicer", "Calculated": "Számolt", "Slicer left": "Slicer szerint", "Calculated left": "Számolt", "No bed mesh loaded": "Nincs betöltött ágy mesh", "Tap a point to see its value": "Koppints egy pontra az értékéért", "Range": "Eltérés", "Check for updates": "Frissítés keresése", "Installed version": "Telepített verzió", "Check automatically": "Automatikus keresés", "Once a day when the app opens": "Naponta egyszer, az app indításakor", "Could not check for updates": "Nem sikerült frissítést keresni", "You have the latest version": "A legújabb verzió van telepítve", "Update available": "Frissítés érhető el", "Skip": "Kihagyom", "Later": "Később", "Download": "Letöltés", "Downloading update…": "Frissítés letöltése…", "The app downloads it and opens the Android installer.": "Az app letölti, és megnyitja az Android telepítőt.", "Download failed": "A letöltés nem sikerült", "Could not open the installer": "Nem sikerült megnyitni a telepítőt"}};
+const I18N={hu:{"Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista", "4 toolhead printer": "4 fejes nyomtató", "Show all hotends side by side": "Az összes hotend egymás mellett", "Toolhead": "Fej", "left": "van hátra", "Home all": "Mind home", "Gantry level": "Gantry szint", "Bed mesh": "Ágy mesh", "Motors off": "Motorok ki", "STOP": "STOP", "Dashboard": "Dashboard", "Velocity": "Fejsebesség", "Cavity": "Kamra", "Printer alert": "Nyomtató riasztás", "Printer alert (AI detection, tangle)": "Nyomtató riasztás (AI hibafelismerés, gubanc)", "tomorrow": "holnap", "ETA": "Kész", "Remaining time": "Hátralévő idő", "Slicer": "Slicer", "Calculated": "Számolt", "Slicer left": "Slicer szerint", "Calculated left": "Számolt", "No bed mesh loaded": "Nincs betöltött ágy mesh", "Tap a point to see its value": "Koppints egy pontra az értékéért", "Range": "Eltérés", "Check for updates": "Frissítés keresése", "Installed version": "Telepített verzió", "Check automatically": "Automatikus keresés", "Once a day when the app opens": "Naponta egyszer, az app indításakor", "Could not check for updates": "Nem sikerült frissítést keresni", "You have the latest version": "A legújabb verzió van telepítve", "Update available": "Frissítés érhető el", "Skip": "Kihagyom", "Later": "Később", "Download": "Letöltés", "Downloading update…": "Frissítés letöltése…", "The app downloads it and opens the Android installer.": "Az app letölti, és megnyitja az Android telepítőt.", "Download failed": "A letöltés nem sikerült", "Could not open the installer": "Nem sikerült megnyitni a telepítőt", "No mesh active – showing saved profile points. Load it to apply.": "Nincs aktív mesh – a mentett profil pontjai látszanak. Töltsd be az alkalmazáshoz.", "No bed mesh": "Nincs ágy mesh", "Drag to rotate · pinch to zoom · double-tap to reset": "Húzd a forgatáshoz · csippentés: nagyítás · dupla koppintás: alaphelyzet", "Saved profiles": "Mentett profilok", "Load": "Betöltés", "Run BED_MESH_CALIBRATE now? The printer will home and probe the bed.": "Indítod most a BED_MESH_CALIBRATE-et? A nyomtató home-ol és végigméri az ágyat.", "Checking for updates…": "Frissítés keresése…"}};
 const LANGSET=store.get('lang','auto')==='en'?'en':'auto';
 const LANG=LANGSET!=='auto'?LANGSET:((window.KlipperBridge?.lang?.()||navigator.language||'en').toLowerCase().startsWith('hu')?'hu':'en');
 document.documentElement.lang=LANG;
@@ -526,7 +538,8 @@ let step=store.get('step',10);
 // ---- state ----
 const S={state:'standby',file:'',progress:0,elapsed:0,layer:[0,0],pos:[0,0,0],homed:'',speed:100,flow:100,heaters:{},fans:{},macros:[],log:[],
  extruders:[],tool:'extruder',objects:[],excluded:[],curObj:null,bed:[0,0,250,250],hasExclude:false};
-if(DEMO){S.hasMesh=true;S.mesh={profile_name:'default',mesh_min:[44.9,30.4],mesh_max:[226.1,241.5],probed_matrix:Array.from({length:9},(_,r)=>Array.from({length:8},(_,c)=>+(-.08-.035*c+.02*Math.sin(r/1.5)-.012*Math.abs(r-4)*(c>4?1:.3)+(r>7?.06:0)).toFixed(3)))};
+if(DEMO){S.hasMesh=true;S.mesh={profile_name:'',probed_matrix:[[]],mesh_min:[0,0],mesh_max:[0,0],profiles:{default:{mesh_params:{min_x:3,max_x:267,min_y:3,max_y:267},
+  points:Array.from({length:9},(_,r)=>Array.from({length:9},(_,c)=>+(.25-.09*c*(r<3?(3-r)*.6:0)+.08*Math.sin(r/1.7+c/2.5)+.05*Math.cos(c*1.3)-(r<2&&c>6?.25:0)).toFixed(4)))}}};
  S.meta={estimated_time:7900,first_layer_height:.2,layer_height:.2};Object.assign(S,{state:'printing',file:'CANVAS_benchy_PLA_0.2mm.gcode',progress:.37,elapsed:2780,layer:[42,120],pos:[128.4,131.2,8.4],homed:'xyz',
  heaters:{extruder:{n:'Hotend',t:219.6,g:220,h:[]},extruder1:{n:'Hotend',t:170.2,g:170,h:[]},extruder2:{n:'Hotend',t:24.5,g:0,h:[]},extruder3:{n:'Hotend',t:24.1,g:0,h:[]},
   heater_bed:{n:'Bed',t:60.2,g:60,h:[]},'temperature_sensor cavity':{n:'Cavity',t:33.3,g:0,h:[],ro:true},'tmc2240 stepper_x':{n:'X driver',t:56,g:0,h:[],ro:true,drv:true},'tmc2240 stepper_y':{n:'Y driver',t:55,g:0,h:[],ro:true,drv:true}},
@@ -581,7 +594,7 @@ async function discover(){ // read what this printer has: heaters, sensors, fans
  renderMacros();discovered=true}
 async function fetchMesh(){ // bed mesh changes rarely: read it every 30 s
  if(!S.hasMesh||Date.now()-S.meshAt<30000)return;S.meshAt=Date.now();
- try{const m=(await api('/printer/objects/query?bed_mesh')).result.status.bed_mesh;S.mesh=m&&m.probed_matrix?.length&&m.probed_matrix[0]?.length?m:null;renderMesh()}catch{}}
+ try{S.mesh=(await api('/printer/objects/query?bed_mesh')).result.status.bed_mesh||null;renderMesh()}catch{}}
 async function poll(){
  if(DEMO){demoTick();render();return}
  if(!printers.length)return;
@@ -695,23 +708,76 @@ function render(){
   for(const r of sv.querySelectorAll('rect')){r.setAttribute('x',2);r.setAttribute('y',2);r.setAttribute('width',Math.max(0,W-4));r.setAttribute('height',Math.max(0,H-4));r.setAttribute('rx',13)}};
  const pbRO=new ResizeObserver(fit);pbRO.observe(card);}
 let objOpen=store.get('objOpen',false);
-let meshSel=null;
-const meshCol=f=>{const st=[[47,111,222],[43,179,163],[230,198,25],[255,106,42],[232,38,43]];f=Math.max(0,Math.min(1,f))*(st.length-1);const i=Math.min(st.length-2,Math.floor(f)),u=f-i;
- return 'rgb('+st[i].map((v,k)=>Math.round(v+(st[i+1][k]-v)*u)).join(',')+')'};
+// ---- bed mesh: small 3D surface renderer (no library, works offline) ----
+const MESH_COLS=[[49,54,149],[69,117,180],[116,173,209],[171,217,233],[224,243,248],[254,224,144],[253,174,97],[244,109,67],[215,48,39],[165,0,38]];
+const meshCol=f=>{f=Math.max(0,Math.min(1,f))*(MESH_COLS.length-1);const i=Math.min(MESH_COLS.length-2,Math.floor(f)),u=f-i,a=MESH_COLS[i],b=MESH_COLS[i+1];
+ return`rgb(${Math.round(a[0]+(b[0]-a[0])*u)},${Math.round(a[1]+(b[1]-a[1])*u)},${Math.round(a[2]+(b[2]-a[2])*u)})`};
+const MV={yaw:-.6,pitch:.55,zoom:1};let meshData=null;
+function meshSource(){ // active mesh, or the first saved profile when none is loaded
+ const m=S.mesh;if(!m)return null;
+ if(m.probed_matrix?.length&&m.probed_matrix[0]?.length)return{Z:m.probed_matrix,min:m.mesh_min,max:m.mesh_max,name:m.profile_name,active:true};
+ const pr=m.profiles||{},k=Object.keys(pr)[0];if(!k)return null;const mp=pr[k].mesh_params||{};
+ return{Z:pr[k].points,min:[mp.min_x,mp.min_y],max:[mp.max_x,mp.max_y],name:k,active:false}}
+function upsample(Z,n){ // Catmull-Rom, separable
+ const cr=(p0,p1,p2,p3,t)=>.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t);
+ const line=(a,n)=>{const out=[];for(let k=0;k<n;k++){const f=k/(n-1)*(a.length-1),i=Math.min(a.length-2,Math.floor(f)),t=f-i;out.push(cr(a[Math.max(0,i-1)],a[i],a[i+1],a[Math.min(a.length-1,i+2)],t))}return out};
+ if(Z.length<2||Z[0].length<2)return Z;const rows=Z.map(r=>line(r,n));const cols=rows[0].map((_,c)=>line(rows.map(r=>r[c]),n));return rows[0].map((_,r)=>cols.map(col=>col[r]))}
 function renderMesh(){
  const card=document.querySelector('[data-card=mesh]');card.classList.toggle('hide',!S.hasMesh);if(!S.hasMesh)return;
- const m=S.mesh,svg=$('#meshSvg');$('#meshNone').classList.toggle('hide',!!m);
- if(!m){svg.innerHTML='';$('#meshRng').textContent='';$('#meshMin').textContent=$('#meshMax').textContent='—';return}
- const M=m.probed_matrix,R=M.length,C=M[0].length,flat=M.flat(),lo=Math.min(...flat),hi=Math.max(...flat),sp=hi-lo||1;
- const[x0,y0]=m.mesh_min||[0,0],[x1,y1]=m.mesh_max||[C-1,R-1],W=x1-x0||1,H=y1-y0||1,cw=W/(C-1||1),chh=H/(R-1||1);
- svg.setAttribute('viewBox',`${-cw/2} ${-chh/2} ${W+cw} ${H+chh}`);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
- let h='';for(let r=0;r<R;r++)for(let c=0;c<C;c++){const v=M[r][c];
-  h+=`<rect class="c" data-mr="${r}" data-mc="${c}" x="${(c*cw-cw/2).toFixed(2)}" y="${((R-1-r)*chh-chh/2).toFixed(2)}" width="${cw.toFixed(2)}" height="${chh.toFixed(2)}" fill="${meshCol((v-lo)/sp)}"/>`}
- if(meshSel&&M[meshSel[0]]){const[r,c]=meshSel;h+=`<rect x="${(c*cw-cw/2).toFixed(2)}" y="${((R-1-r)*chh-chh/2).toFixed(2)}" width="${cw.toFixed(2)}" height="${chh.toFixed(2)}" fill="none" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`}
- svg.innerHTML=h;
+ const src=meshSource();$('#meshNone').classList.toggle('hide',!!src);$('#meshWarn').classList.toggle('hide',!src||src.active);
+ const prof=Object.keys(S.mesh?.profiles||{});
+ $('#meshProf').innerHTML=prof.length?`<p class="lbl" style="margin:4px 2px">${t('Saved profiles')}</p>`+prof.map(k=>`<div class="pr2"><span>${esc(k)}</span>${S.mesh.profile_name===k?`<small>${t('Active')}</small>`:''}<button data-mload="${esc(k)}">${t('Load')}</button></div>`).join(''):'';
+ if(!src){meshData=null;$('#meshRng').textContent='';$('#meshMin').textContent=$('#meshMax').textContent='—';drawMesh();return}
+ const flat=src.Z.flat(),lo=Math.min(...flat),hi=Math.max(...flat);
+ meshData={Z:upsample(src.Z,28),lo,hi,min:src.min||[0,0],max:src.max||[1,1]};
  $('#meshMin').textContent=lo.toFixed(3);$('#meshMax').textContent=hi.toFixed(3);
- $('#meshRng').innerHTML=(m.profile_name?esc(m.profile_name)+' · ':'')+t('Range')+'<b>'+(hi-lo).toFixed(3)+' mm</b>';
- if(meshSel&&M[meshSel[0]]){const[r,c]=meshSel;$('#meshPt').textContent=`X ${(x0+c*cw).toFixed(1)} · Y ${(y0+r*chh).toFixed(1)} → ${M[r][c].toFixed(3)} mm`}}
+ $('#meshRng').innerHTML=(src.name?esc(src.name)+' · ':'')+t('Range')+'<b>'+(hi-lo).toFixed(3)+'</b>';
+ drawMesh()}
+function drawMesh(){
+ const cv=$('#meshCv'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+ cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ if(!meshData)return;const{Z,lo,hi,min,max}=meshData,R=Z.length,C=Z[0].length;
+ const bw=(max[0]-min[0])||1,bh=(max[1]-min[1])||1,ax=bw>=bh?1:bw/bh,ay=bh>=bw?1:bh/bw;
+ const A=Math.max(.5,Math.ceil(Math.max(Math.abs(lo),Math.abs(hi))*2)/2),zs=.55/A; // z axis -A..A
+ const cy=Math.cos(MV.yaw),sy=Math.sin(MV.yaw),cp=Math.cos(MV.pitch),sp=Math.sin(MV.pitch),sc=Math.min(W-110,H)*.36*MV.zoom,ox=56+(W-56-44)/2,oy=H/2+14;
+ const P=(x,y,z)=>{const xr=x*cy-y*sy,yr=x*sy+y*cy;return[ox+xr*sc,oy-(z*cp+yr*sp)*sc,yr*cp-z*sp]};
+ const X=c=>(c/(C-1)*2-1)*ax,Y=r=>(r/(R-1)*2-1)*ay,css=getComputedStyle(document.documentElement),line=css.getPropertyValue('--line'),dim=css.getPropertyValue('--dim');
+ // floor grid + box
+ g.lineWidth=1;g.strokeStyle=line;g.font='11px "Open Sans",sans-serif';g.fillStyle=dim;
+ const seg=(a,b)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+ for(let k=0;k<=4;k++){const u=-1+k/2;seg(P(u*ax,-ay,-A*zs),P(u*ax,ay,-A*zs));seg(P(-ax,u*ay,-A*zs),P(ax,u*ay,-A*zs))}
+ const back=[[-ax,-ay],[ax,-ay],[ax,ay],[-ax,ay]].sort((a,b)=>P(b[0],b[1],0)[2]-P(a[0],a[1],0)[2]);
+ for(const[x,y]of back.slice(0,3))seg(P(x,y,-A*zs),P(x,y,A*zs));
+ // surface (painter's algorithm)
+ const q=[];for(let r=0;r<R-1;r++)for(let c=0;c<C-1;c++){const z=(Z[r][c]+Z[r][c+1]+Z[r+1][c]+Z[r+1][c+1])/4;
+  const pts=[P(X(c),Y(r),Z[r][c]*zs),P(X(c+1),Y(r),Z[r][c+1]*zs),P(X(c+1),Y(r+1),Z[r+1][c+1]*zs),P(X(c),Y(r+1),Z[r+1][c]*zs)];
+  q.push([pts.reduce((s,p)=>s+p[2],0)/4,pts,meshCol((z-lo)/((hi-lo)||1))])}
+ q.sort((a,b)=>b[0]-a[0]);
+ for(const[,pts,col]of q){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<4;k++)g.lineTo(pts[k][0],pts[k][1]);g.closePath();g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.6;g.fill();g.stroke()}
+ // axis labels: X/Y along the two floor edges nearest the viewer, Z on the outer back corner
+ g.fillStyle=dim;g.textAlign='center';
+ const yE=P(0,-ay,0)[2]<P(0,ay,0)[2]?-ay:ay,xE=P(-ax,0,0)[2]<P(ax,0,0)[2]?-ax:ax,cx0=P(0,0,-A*zs);
+ const out=(p,d)=>{const vx=p[0]-cx0[0],vy=p[1]-cx0[1],l=Math.hypot(vx,vy)||1;return[p[0]+vx/l*d,p[1]+vy/l*d+4]};
+ const corners=[[-ax,-ay],[ax,-ay],[ax,ay],[-ax,ay]].filter(([x,y])=>!(x===xE&&y===yE));
+ const zc=corners.reduce((a,b)=>P(b[0],b[1],0)[0]>P(a[0],a[1],0)[0]?b:a); // rightmost: clear of the colour bar
+ for(let k=0;k<=4;k++){const u=-1+k/2;
+  if(u*ax!==xE&&!(u*ax===zc[0]&&yE===zc[1])){const px=out(P(u*ax,yE,-A*zs),16);g.fillText(Math.round(min[0]+(u+1)/2*bw),px[0],px[1])}
+  if(u*ay!==yE&&!(xE===zc[0]&&u*ay===zc[1])){const py=out(P(xE,u*ay,-A*zs),18);g.fillText(Math.round(min[1]+(u+1)/2*bh),py[0],py[1])}}
+ g.textAlign='left';
+ for(let k=0;k<=4;k++){const z=-A+k*A/2,pz=P(zc[0],zc[1],z*zs);g.fillText(String(+z.toFixed(2)),pz[0]+8,pz[1]+4)}}
+{const cv=$('#meshCv');let st=null,lastTap=0;
+ const d2=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ cv.addEventListener('touchstart',e=>{if(e.touches.length===2)st={d:d2(e),z:MV.zoom};else{const n=Date.now();if(n-lastTap<300){Object.assign(MV,{yaw:-.6,pitch:.55,zoom:1});drawMesh();st=null;lastTap=0;return}lastTap=n;st={x:e.touches[0].clientX,y:e.touches[0].clientY,yaw:MV.yaw,pitch:MV.pitch}}},{passive:true});
+ cv.addEventListener('touchmove',e=>{if(!st)return;e.preventDefault();
+  if(e.touches.length===2&&st.d){MV.zoom=Math.min(3,Math.max(.5,st.z*d2(e)/st.d))}
+  else if(st.x!=null){MV.yaw=st.yaw-(e.touches[0].clientX-st.x)*.01;MV.pitch=Math.min(1.45,Math.max(.1,st.pitch+(e.touches[0].clientY-st.y)*.008))}
+  requestAnimationFrame(drawMesh)},{passive:false});
+ cv.addEventListener('touchend',e=>{if(!e.touches.length)st=null},{passive:true});
+ let md=null;cv.addEventListener('mousedown',e=>md={x:e.clientX,y:e.clientY,yaw:MV.yaw,pitch:MV.pitch});
+ addEventListener('mousemove',e=>{if(!md)return;MV.yaw=md.yaw-(e.clientX-md.x)*.01;MV.pitch=Math.min(1.45,Math.max(.1,md.pitch+(e.clientY-md.y)*.008));requestAnimationFrame(drawMesh)});
+ addEventListener('mouseup',()=>md=null);
+ cv.addEventListener('wheel',e=>{e.preventDefault();MV.zoom=Math.min(3,Math.max(.5,MV.zoom*(e.deltaY<0?1.1:1/1.1)));drawMesh()},{passive:false});
+ const meshRO=new ResizeObserver(()=>drawMesh());meshRO.observe(cv);}
 function renderObjects(){
  const card=document.querySelector('[data-card=objects]'),show=S.hasExclude&&S.objects.length>0;
  card.classList.toggle('hide',!show);if(!show)return;
@@ -745,6 +811,7 @@ function demoGcode(g){const u=g.toUpperCase();
  if(m=u.match(/G1 ([XYZ])(-?[\d.]+)/)){const i='XYZ'.indexOf(m[1]);S.pos[i]=Math.max(0,S.pos[i]+ +m[2])}
  if(m=u.match(/HEATER=(\S+) TARGET=([\d.]+)/)){const h=S.heaters[m[1]];if(h)h.g=+m[2]}
  if(m=g.match(/EXCLUDE_OBJECT NAME="?([^"]+)"?/)){S.excluded.push(m[1])}
+ if(u.startsWith('BED_MESH_PROFILE LOAD=')&&S.mesh?.profiles){const k=g.split('=')[1],pr=S.mesh.profiles[k];if(pr){S.mesh.profile_name=k;S.mesh.probed_matrix=pr.points;S.mesh.mesh_min=[pr.mesh_params.min_x,pr.mesh_params.min_y];S.mesh.mesh_max=[pr.mesh_params.max_x,pr.mesh_params.max_y];renderMesh()}}
  if(u==='PAUSE'){S.state='paused';S.alert='Defect detection: spaghetti (noodle) detected – print paused'}if(u==='RESUME'){S.state='printing';S.alert=''}if(u==='CANCEL_PRINT')S.state='cancelled';if(u==='M84')S.homed='';
  log('// ok');render()}
 function log(t){S.log.push(t);S.log.length>200&&S.log.shift();const c=$('#console');c.innerHTML=S.log.map(esc).join('<br>');c.scrollTop=1e9}
@@ -821,12 +888,12 @@ function notifSheet(){
 
 // ---- in-app update check (GitHub releases) ----
 const REPO='warloo93/klipper-dashboard';
-const APP_VERSION=(()=>{try{return window.KlipperBridge?.version?.()||'2.0.5'}catch{return'2.0.5'}})();
+const APP_VERSION=(()=>{try{return window.KlipperBridge?.version?.()||'2.0.55'}catch{return'2.0.55'}})();
 const verNum=v=>String(v).replace(/^v/i,'').split(/[.-]/).map(x=>parseInt(x)||0);
 const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 async function checkUpdate(manual){
  if(!manual&&(!store.get('updAuto',true)||Date.now()-store.get('updAt',0)<864e5))return;
- store.set('updAt',Date.now());
+ store.set('updAt',Date.now());if(manual)toast(t('Checking for updates…'));
  let rel;
  if(DEMO)rel={tag_name:'v2.1.0',body:'- Bed mesh card\n- In-app update check',html_url:'https://github.com/'+REPO+'/releases/latest',assets:[{name:'KlipperDashboard-v2.1.0.apk',browser_download_url:'https://github.com/'+REPO+'/releases/latest'}]};
  else try{rel=await (await fetch('https://api.github.com/repos/'+REPO+'/releases/latest')).json()}catch{if(manual)toast(t('Could not check for updates'));return}
@@ -924,7 +991,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.fan){const k=t.dataset.fan,v=t.value/100;S.fans[k].v=v;gcode(k==='fan'?`M106 S${Math.round(v*255)}`:`SET_FAN_SPEED FAN=${k.split(' ')[1]} SPEED=${v.toFixed(2)}`)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.fan)t.closest('.row').previousElementSibling.querySelector('output').textContent=t.value+'%';});
 $('#objTog').onclick=()=>{objOpen=!objOpen;store.set('objOpen',objOpen);renderObjects()};
-$('#meshSvg').addEventListener('click',e=>{const c=e.target.closest('rect[data-mr]');if(!c)return;meshSel=[+c.dataset.mr,+c.dataset.mc];renderMesh()});
+$('#meshProf').addEventListener('click',e=>{const b=e.target.closest('[data-mload]');if(!b)return;gcode('BED_MESH_PROFILE LOAD='+b.dataset.mload);S.meshAt=0;setTimeout(fetchMesh,1500)});
+$('#meshCal').onclick=()=>confirmBox(t('Bed mesh'),t('Run BED_MESH_CALIBRATE now? The printer will home and probe the bed.'),()=>{gcode('BED_MESH_CALIBRATE');S.meshAt=Date.now()-20000});
 $('#gcForm').onsubmit=e=>{e.preventDefault();const v=$('#gcIn').value.trim();if(v){gcode(v);$('#gcIn').value=''}};
 // pinch to zoom, drag to pan, double-tap to zoom in / reset
 {const cam=$('#cam');let z=1,tx=0,ty=0,st=null,lastTap=0;

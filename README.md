@@ -24,7 +24,7 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 - **Temperatures** with ring gauges and presets
 - **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked
 - **Exclude objects** from a bed map while printing
-- **Bed mesh** heatmap with range and per-point values
+- **Bed mesh** 3D view (rotate, zoom), saved profiles with load, and calibrate
 - **In-app updates**: checks GitHub releases, downloads the new APK and opens the installer
 - **Axis control** with a jog dial, per-axis homed indicator, home all and motors off
 - **Fans** with ring gauges, **speed and flow** (±1 / 5 / 10 %), extrude and retract, macros and a G-code console
