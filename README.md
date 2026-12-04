@@ -22,9 +22,10 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 - **Print status in the notification bar** shows percentage, time left and a progress bar
 - **Several printers** you can switch between in one tap
 - **Temperatures** with ring gauges and presets
-- **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked
+- **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked, each drawn in its loaded filament's colour
+- **Spoolman** tab (via Moonraker, no extra setup): browse and search spools, see remaining weight, and attach a spool to a toolhead. On the Snapmaker U1 extended (paxx12) firmware this uses `SET_SPOOL_ID`, so the printer tracks it per channel
 - **Exclude objects** from a bed map while printing
-- **Bed mesh** 3D view (rotate, zoom), saved profiles with load, and calibrate
+- **Bed mesh** 3D view (rotate, zoom)
 - **In-app updates**: checks GitHub releases, downloads the new APK and opens the installer
 - **Axis control** with a jog dial, per-axis homed indicator, home all and motors off
 - **Fans** with ring gauges, **speed and flow** (±1 / 5 / 10 %), extrude and retract, macros and a G-code console
