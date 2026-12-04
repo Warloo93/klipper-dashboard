@@ -10,7 +10,12 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 
 <p>
   <img src="docs/dashboard.png" width="200" alt="Dashboard">
-  <img src="docs/temps-axis.png" width="200" alt="Temperatures and axis control">
+  <img src="docs/temps-axis.png" width="200" alt="Toolheads in filament colour">
+  <img src="docs/spoolman.png" width="200" alt="Spoolman tab">
+  <img src="docs/spool-attach.png" width="200" alt="Attach a spool to a toolhead">
+</p>
+<p>
+  <img src="docs/bed-mesh.png" width="200" alt="Bed mesh 3D view">
   <img src="docs/control.png" width="200" alt="Control tab">
   <img src="docs/notifications.png" width="200" alt="Notification settings">
 </p>
