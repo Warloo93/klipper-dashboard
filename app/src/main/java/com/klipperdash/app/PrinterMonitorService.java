@@ -53,6 +53,9 @@ public class PrinterMonitorService extends Service {
         String metaFile;            // file whose metadata we have
         double flh, lh;             // first layer height, layer height from Moonraker metadata
         double est;                 // slicer estimated print time (s)
+        long gStart, gEnd;          // G-code body byte range (metadata)
+        double slStart = -1;        // print_duration when the G-code body started (after PRINT_START)
+        String slFile = "";
         String status = "";         // line for the ongoing status notification
         int progress = -1;          // 0..100 while printing
         boolean hasExc;             // printer has exception_manager (Snapmaker)
@@ -216,7 +219,8 @@ public class PrinterMonitorService extends Service {
                 st.flh = m.optDouble("first_layer_height", 0);
                 st.lh = m.optDouble("layer_height", 0);
                 st.est = m.optDouble("estimated_time", 0);
-            } catch (Exception e) { st.flh = 0; st.lh = 0; st.est = 0; }
+                st.gStart = m.optLong("gcode_start_byte", 0); st.gEnd = m.optLong("gcode_end_byte", 0);
+            } catch (Exception e) { st.flh = 0; st.lh = 0; st.est = 0; st.gStart = 0; st.gEnd = 0; }
             st.metaFile = file;
         }
         if (!exactLayers && extruding && !file.isEmpty() && ("printing".equals(now) || "paused".equals(now))) {
@@ -230,6 +234,16 @@ public class PrinterMonitorService extends Service {
         }
         double progress = d.optJSONObject("virtual_sdcard") != null ? d.optJSONObject("virtual_sdcard").optDouble("progress", 0) : 0;
         double duration = ps != null ? ps.optDouble("print_duration", 0) : 0;
+        boolean act = "printing".equals(now) || "paused".equals(now);
+        if (!act || !file.equals(st.slFile)) { st.slFile = file; st.slStart = -1; }
+        if (act && st.slStart < 0 && st.est > 0) {
+            // Slicer time starts once Klipper moves on through the file, i.e. after PRINT_START (heating, mesh, priming) has returned.
+            JSONObject vs = d.optJSONObject("virtual_sdcard");
+            double fp = vs != null ? vs.optDouble("file_position", 0) : 0;
+            long span = st.gEnd - st.gStart;
+            double body = span > 0 ? Math.min(1, Math.max(0, (fp - st.gStart) / span)) : progress;
+            if (span > 0 ? fp - st.gStart > 8192 : progress > 0.002) st.slStart = Math.max(0, duration - body * st.est);
+        }
         String prev = st.state;
         String name = p.optString("name", base);
 
@@ -292,7 +306,7 @@ public class PrinterMonitorService extends Service {
         boolean active = "printing".equals(now) || "paused".equals(now);
         if (active) {
             int pct = (int) Math.round(progress * 100);
-                        double remS = st.est > 0 ? Math.max(0, st.est - duration) : -1;
+            double remS = st.est > 0 ? (st.slStart < 0 ? st.est : Math.max(0, st.est - (duration - st.slStart))) : -1;
             double remC = progress > 0.01 ? duration / progress - duration : -1;
             double rem = remS > 0 ? remS : remC; // slicer estimate; calculated once the slicer one runs out
             String eta = rem >= 0 ? " · " + fmtTime((long) rem) + " " + tr(this, "left", "van hátra")

@@ -284,6 +284,7 @@ nav .lb{font-size:12px;font-weight:600}
 .m3 .demo{position:absolute;inset:0;display:grid;place-items:center;margin:0}
 .mbar{position:absolute;left:10px;top:14px;bottom:14px;width:46px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;z-index:1;pointer-events:none}
 .mbar i{flex:1;width:10px;border-radius:5px;background:linear-gradient(#a50026,#d73027,#f46d43,#fdae61,#fee090,#e0f3f8,#abd9e9,#74add1,#4575b4,#313695)}
+.act button:disabled{opacity:.45}
 .mwarn{margin:0 16px 10px;font-size:13px;color:var(--red)}
 .mrng{font-size:13px;color:var(--dim);white-space:nowrap}.mrng b{color:var(--ink);font-size:15px;margin-left:4px}
 .mpt{margin:8px 16px 4px;font-size:12px;color:var(--dim);text-align:center}
@@ -329,6 +330,38 @@ nav .lb{font-size:12px;font-weight:600}
 .assign button.on{background:var(--teal);color:var(--fink,#fff)}
 .assign button.on small{color:inherit;opacity:.8}
 .pick{max-height:52vh;overflow-y:auto;margin:0 -6px}
+/* files */
+.fl2{display:flex;flex-direction:column;padding:0 10px 12px;gap:2px}
+.fr{display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:10px;text-align:left;color:var(--ink);width:100%}
+.fr:active{background:var(--bg)}
+.thumb{width:56px;height:56px;border-radius:10px;background:var(--bg);flex:0 0 auto;object-fit:contain;display:block}
+.thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.fr .nm2{flex:1;min-width:0}
+.fr .nm2 b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr .nm2 small{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:50%;border:1px solid #ffffff33}
+.jst{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.jst.ok{color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent)}
+.jst.bad{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.jst.mid{color:var(--dim);background:var(--line)}
+.fbig{width:100%;max-width:170px;aspect-ratio:1;margin:0 auto 10px;display:block;border-radius:14px;background:var(--bg);object-fit:contain}
+.maprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.maprow .src{display:flex;align-items:center;gap:8px;width:38%;min-width:0}
+.maprow .src span{min-width:0}
+.maprow .src b{display:block;font-size:13px}
+.maprow .src small{display:block;color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.maprow .arr{color:var(--dim)}
+.slotsel{display:flex;gap:6px;flex:1;justify-content:flex-end}
+.slotsel button{width:42px;height:46px;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;border:2px solid transparent}
+.slotsel button i{width:16px;height:16px;border-radius:50%;border:1px solid #ffffff33}
+.slotsel button.on{border-color:var(--teal)}
+.act button:disabled{opacity:.45}
+.mwarn{font-size:12px;color:var(--amber,#e8a33a);margin:2px 0 0}
+.cam .scrb{position:absolute;left:6px;bottom:6px;color:#fff;background:#0006}
+.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.cam.scr{aspect-ratio:3/2;touch-action:auto}
+.cam.scr .tag,.cam.scr .zt{display:none}
 </style>
 </head>
 <body>
@@ -361,6 +394,8 @@ nav .lb{font-size:12px;font-weight:600}
  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <linearGradient id="thShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+ <symbol id="i-touch" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="11" r="2.2" fill="currentColor"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
  <symbol id="i-spool" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 1.6"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></symbol>
  <symbol id="toolhead" viewBox="0 0 80 96">
   <rect x="8" y="4" width="64" height="22" rx="7" fill="#2b2d31"/>
@@ -400,6 +435,8 @@ nav .lb{font-size:12px;font-weight:600}
     <video id="video" autoplay muted playsinline class="hide"></video>
     <div class="tag"><i></i><span id="camTag">WebRTC · demo</span></div>
     <div class="zt" id="zoomTag">1.0×</div>
+    <iframe id="scr" class="hide" title="Printer screen"></iframe>
+    <button class="ib scrb hide" id="scrBtn" aria-label="Printer screen"><svg class="ico"><use href="#i-touch"/></svg></button>
     <button class="ib fs" id="fsBtn" aria-label="Fullscreen"><svg class="ico"><use href="#i-full"/></svg></button>
    </div>
   </section>
@@ -510,6 +547,13 @@ nav .lb{font-size:12px;font-weight:600}
   </section>
  </main>
 
+ <main id="tab-files" class="hide">
+  <section class="card">
+   <div class="ch"><svg class="ico"><use href="#i-folder"/></svg><span class="t" id="fTitle">Files</span><span class="pc" id="fCount"></span><button class="a" data-frefresh="1">Refresh</button></div>
+   <div class="spsearch"><input id="fQ" placeholder="Search files…" autocomplete="off"></div>
+   <div class="fl2" id="fList"></div>
+  </section>
+ </main>
  <main id="tab-spool" class="hide">
   <section class="card" id="spSlotsCard">
    <div class="ch"><svg class="ico"><use href="#toolhead"/></svg><span class="t">Toolheads</span><button class="a" data-sprefresh="1">Refresh</button></div>
@@ -528,6 +572,7 @@ nav .lb{font-size:12px;font-weight:600}
  <nav>
   <button class="on" data-tab="dash" aria-label="Dashboard"><span class="pi"><svg class="ico"><use href="#i-dash"/></svg></span><span class="lb">Dashboard</span></button>
   <button data-tab="ctrl" aria-label="Control"><span class="pi"><svg class="ico"><use href="#i-sliders"/></svg></span><span class="lb">Control</span></button>
+  <button data-tab="files" aria-label="Files"><span class="pi"><svg class="ico"><use href="#i-folder"/></svg></span><span class="lb">Files</span></button>
   <button data-tab="spool" aria-label="Spoolman" id="spNav" class="hide"><span class="pi"><svg class="ico"><use href="#i-spool"/></svg></span><span class="lb">Spoolman</span></button>
  </nav>
 </div>
@@ -541,7 +586,7 @@ const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"']/g,c=>`&#
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 // ---- i18n ----
-const I18N={hu:{"Toolheads": "Fejek", "Spools": "Spulnik", "Search spools…": "Spulni keresése…", "Refresh": "Frissítés", "All": "Mind", "No spool attached": "Nincs spulni csatolva", "Tap to attach a spool": "Koppints egy spulni csatolásához", "Attach to toolhead": "Csatolás fejhez", "Detach": "Leválasztás", "Remaining": "Maradék", "Material": "Anyag", "Vendor": "Gyártó", "Location": "Hely", "Last used": "Utoljára használva", "Spool attached": "Spulni csatolva", "Spool detached": "Spulni leválasztva", "Choose a spool": "Válassz spulnit", "Spoolman is not set up in Moonraker.": "A Spoolman nincs beállítva a Moonrakerben.", "Spoolman is not reachable.": "A Spoolman nem érhető el.", "No spools found.": "Nincs találat.", "Set as active spool": "Beállítás aktív spulniként", "Active": "Aktív", "Lot": "Gyártási szám", "Comment": "Megjegyzés", "Used": "Felhasznált", "Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista", "4 toolhead printer": "4 fejes nyomtató", "Show all hotends side by side": "Az összes hotend egymás mellett", "Toolhead": "Fej", "left": "van hátra", "Home all": "Mind home", "Gantry level": "Gantry szint", "Bed mesh": "Ágy mesh", "Motors off": "Motorok ki", "STOP": "STOP", "Dashboard": "Dashboard", "Velocity": "Fejsebesség", "Cavity": "Kamra", "Printer alert": "Nyomtató riasztás", "Printer alert (AI detection, tangle)": "Nyomtató riasztás (AI hibafelismerés, gubanc)", "tomorrow": "holnap", "ETA": "Kész", "Remaining time": "Hátralévő idő", "Slicer": "Slicer", "Calculated": "Számolt", "Slicer left": "Slicer szerint", "Calculated left": "Számolt", "No bed mesh loaded": "Nincs betöltött ágy mesh", "Tap a point to see its value": "Koppints egy pontra az értékéért", "Range": "Eltérés", "Check for updates": "Frissítés keresése", "Installed version": "Telepített verzió", "Check automatically": "Automatikus keresés", "Once a day when the app opens": "Naponta egyszer, az app indításakor", "Could not check for updates": "Nem sikerült frissítést keresni", "You have the latest version": "A legújabb verzió van telepítve", "Update available": "Frissítés érhető el", "Skip": "Kihagyom", "Later": "Később", "Download": "Letöltés", "Downloading update…": "Frissítés letöltése…", "The app downloads it and opens the Android installer.": "Az app letölti, és megnyitja az Android telepítőt.", "Download failed": "A letöltés nem sikerült", "Could not open the installer": "Nem sikerült megnyitni a telepítőt", "No mesh active – showing saved profile points. Load it to apply.": "Nincs aktív mesh – a mentett profil pontjai látszanak. Töltsd be az alkalmazáshoz.", "No bed mesh": "Nincs ágy mesh", "Drag to rotate · pinch to zoom · double-tap to reset": "Húzd a forgatáshoz · csippentés: nagyítás · dupla koppintás: alaphelyzet", "Saved profiles": "Mentett profilok", "Load": "Betöltés", "Run BED_MESH_CALIBRATE now? The printer will home and probe the bed.": "Indítod most a BED_MESH_CALIBRATE-et? A nyomtató home-ol és végigméri az ágyat.", "Checking for updates…": "Frissítés keresése…", "No mesh active – showing the saved profile.": "Nincs aktív mesh – a mentett profil látszik."}};
+const I18N={hu:{"Files": "Fájlok", "Search files…": "Fájl keresése…", "New": "Új", "No files.": "Nincs fájl.", "Back": "Vissza", "Start print": "Nyomtatás indítása", "Printer is busy": "A nyomtató foglalt", "Filament mapping": "Filament hozzárendelés", "Slicer": "Slicer", "Material differs": "Eltérő anyag", "Print started": "Nyomtatás elindítva", "Completed": "Kész", "Cancelled": "Megszakítva", "No prints yet.": "Még nincs nyomtatás.", "Last printed": "Utoljára nyomtatva", "Print time": "Nyomtatási idő", "Filament": "Filament", "Layer height": "Rétegmagasság", "Printer screen": "Nyomtató kijelző", "Camera": "Kamera", "File not found on the printer.": "A fájl már nincs a nyomtatón.", "Toolheads": "Fejek", "Spools": "Spulnik", "Search spools…": "Spulni keresése…", "Refresh": "Frissítés", "All": "Mind", "No spool attached": "Nincs spulni csatolva", "Tap to attach a spool": "Koppints egy spulni csatolásához", "Attach to toolhead": "Csatolás fejhez", "Detach": "Leválasztás", "Remaining": "Maradék", "Material": "Anyag", "Vendor": "Gyártó", "Location": "Hely", "Last used": "Utoljára használva", "Spool attached": "Spulni csatolva", "Spool detached": "Spulni leválasztva", "Choose a spool": "Válassz spulnit", "Spoolman is not set up in Moonraker.": "A Spoolman nincs beállítva a Moonrakerben.", "Spoolman is not reachable.": "A Spoolman nem érhető el.", "No spools found.": "Nincs találat.", "Set as active spool": "Beállítás aktív spulniként", "Active": "Aktív", "Lot": "Gyártási szám", "Comment": "Megjegyzés", "Used": "Felhasznált", "Connection": "Kapcsolat", "Menu": "Menü", "Emergency stop": "Vészleállítás", "Fullscreen": "Teljes képernyő", "Quick menu": "Gyors menü", "Control": "Vezérlés", "Length": "Hossz", "Reset to 100%": "Visszaállítás 100%-ra", "WebRTC · demo": "WebRTC · demó", "WebRTC · live": "WebRTC · élő", "Printing": "Nyomtatás", "Paused": "Szüneteltetve", "Standby": "Készenlét", "Complete": "Kész", "Cancelled": "Megszakítva", "Error": "Hiba", "Elapsed": "Eltelt", "Remaining": "Hátralévő", "Layer": "Réteg", "Pause": "Szünet", "Resume": "Folytat", "Cancel": "Mégse", "Temperatures": "Hőmérsékletek", "Presets": "Presetek", "Move axis": "Tengelyek mozgatása", "NONE": "NINCS", "Demo data – the app shows your real printer data.": "Demó adatok – az appban a valódi nyomtató adatai jelennek meg.", "Fans": "Ventilátorok", "Speed & flow": "Sebesség és flow", "Speed": "Sebesség", "Tap the value to reset to 100%.": "Az értékre koppintva visszaáll 100%-ra.", "Retract": "Vissza", "Extrude": "Tolás", "Macros": "Makrók", "Console": "Konzol", "Send": "Küld", "Bed": "Ágy", "Chamber": "Kamra", "Part cooling": "Alkatrész hűtés", "Aux fan": "Aux ventilátor", "Chamber fan": "Kamra ventilátor", "No camera": "Nincs kamera", "Camera error": "Kamera hiba", "target": "cél", "Off": "Ki", "Set": "Beállít", "target temperature": "célhőmérséklet", "Target": "Cél", "Printers": "Nyomtatók", "Add printer": "Nyomtató hozzáadása", "Support on Ko-fi": "Támogass Ko-fi-n", "Enjoying the app? Buy me a coffee": "Ha tetszik az app, meghívhatsz egy kávéra", "Settings": "Beállítások", "settings": "beállításai", "New printer": "Új nyomtató", "Name": "Név", "e.g. Voron 2.4": "pl. Voron 2.4", "IP address (or URL with port)": "IP cím (vagy URL, porttal)", "Camera type": "Kamera típusa", "WebRTC endpoint": "WebRTC végpont", "go2rtc stream name": "go2rtc stream név", "Delete": "Törlés", "Add": "Hozzáad", "Save": "Mentés", "Enter the IP address": "Add meg az IP címet", "Printer added": "Nyomtató hozzáadva", "Saved": "Mentve", "Delete printer": "Nyomtató törlése", "Deleted": "Törölve", "Appearance": "Megjelenés", "Dark": "Sötét", "Light": "Világos", "Color theme": "Színtéma", "Custom colors": "Egyedi színek", "dark mode": "sötét mód", "light mode": "világos mód", "Reset": "Visszaállítás", "Done": "Kész", "Colors reset": "Színek visszaállítva", "Background": "Háttér", "Cards": "Kártyák", "Text": "Szöveg", "Heater cards": "Fűtés kártyák", "Buttons": "Gombok", "Accent (quick button)": "Kiemelés (gyorsgomb)", "Forest": "Erdő", "Graphite": "Grafit", "Red": "Piros", "Ocean": "Óceán", "Run macro": "Makró futtatása", "Run": "Futtatod:", "The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.": "A nyomtató azonnal leáll (M112). Utána FIRMWARE_RESTART kell.", "Cancel print": "Nyomtatás megszakítása", "Are you sure you want to cancel the print?": "Biztosan megszakítod a nyomtatást?", "Material presets": "Anyag presetek", "Cool down": "Lehűtés", "All heaters off": "Minden fűtés ki", "Quick actions": "Gyors műveletek", "Firmware restart": "Firmware újraindítás", "Klipper restart": "Klipper újraindítás", "Save config": "Konfig mentése", "Clear mesh": "Mesh törlése", "Stop": "Megszakít", "Sensor": "Szenzor", "Language": "Nyelv", "Automatic (phone)": "Automatikus (telefon)", "Language changed": "Nyelv módosítva", "No camera configured": "Nincs kamera beállítva", "Camera": "Kamera", "Exclude objects": "Objektumok kizárása", "Exclude object": "Objektum kizárása", "Excluded": "Kizárva", "Stop printing this object?": "Ne nyomtassa tovább ezt az objektumot?", "Active": "Aktív", "Hotends": "Hotendek", "Print status": "Nyomtatás állapota", "Dashboard layout": "Dashboard elrendezés", "Dashboard tab": "Dashboard fül", "Control tab": "Vezérlés fül", "Move to other tab": "Áthelyezés a másik fülre", "The last button moves a card to the other tab.": "Az utolsó gomb a kártyát a másik fülre teszi át.", "Reorder, show or hide cards": "Kártyák sorrendje, ki/be kapcsolása", "Notifications": "Értesítések", "On": "Be", "Enable notifications": "Értesítések bekapcsolása", "The app checks your printers in the background": "Az app a háttérben figyeli a nyomtatókat", "Event": "Esemény", "Notify": "Értesít", "Image": "Kép", "First layer done": "Első réteg kész", "Print done": "Nyomtatás kész", "Filament runout": "Kifogyott a filament", "Print paused": "Nyomtatás szüneteltetve", "Error / cancelled": "Hiba / megszakítva", "First layer needs layer info from the slicer (SET_PRINT_STATS_INFO). Images use the snapshot URL of the camera.": "Az első réteghez a slicernek rétegadatot kell küldenie (SET_PRINT_STATS_INFO). A képek a kamera snapshot címéről jönnek.", "Test": "Teszt", "Only works in the app": "Csak az appban működik", "Test notification sent": "Teszt értesítés elküldve", "Snapshot URL (notification images)": "Snapshot cím (értesítés képekhez)", "automatic": "automatikus", "Up": "Fel", "Down": "Le", "Quick actions button": "Gyorsművelet gomb", "Round button for restart / save config": "Kerek gomb újraindításhoz / konfig mentéshez", "Images use the snapshot URL of the camera.": "A képek a kamera snapshot címéről jönnek.", "automatic (from Moonraker)": "automatikus (Moonrakerből)", "Object list": "Objektum lista", "4 toolhead printer": "4 fejes nyomtató", "Show all hotends side by side": "Az összes hotend egymás mellett", "Toolhead": "Fej", "left": "van hátra", "Home all": "Mind home", "Gantry level": "Gantry szint", "Bed mesh": "Ágy mesh", "Motors off": "Motorok ki", "STOP": "STOP", "Dashboard": "Dashboard", "Velocity": "Fejsebesség", "Cavity": "Kamra", "Printer alert": "Nyomtató riasztás", "Printer alert (AI detection, tangle)": "Nyomtató riasztás (AI hibafelismerés, gubanc)", "tomorrow": "holnap", "ETA": "Kész", "Remaining time": "Hátralévő idő", "Slicer": "Slicer", "Calculated": "Számolt", "Slicer left": "Slicer szerint", "Calculated left": "Számolt", "No bed mesh loaded": "Nincs betöltött ágy mesh", "Tap a point to see its value": "Koppints egy pontra az értékéért", "Range": "Eltérés", "Check for updates": "Frissítés keresése", "Installed version": "Telepített verzió", "Check automatically": "Automatikus keresés", "Once a day when the app opens": "Naponta egyszer, az app indításakor", "Could not check for updates": "Nem sikerült frissítést keresni", "You have the latest version": "A legújabb verzió van telepítve", "Update available": "Frissítés érhető el", "Skip": "Kihagyom", "Later": "Később", "Download": "Letöltés", "Downloading update…": "Frissítés letöltése…", "The app downloads it and opens the Android installer.": "Az app letölti, és megnyitja az Android telepítőt.", "Download failed": "A letöltés nem sikerült", "Could not open the installer": "Nem sikerült megnyitni a telepítőt", "No mesh active – showing saved profile points. Load it to apply.": "Nincs aktív mesh – a mentett profil pontjai látszanak. Töltsd be az alkalmazáshoz.", "No bed mesh": "Nincs ágy mesh", "Drag to rotate · pinch to zoom · double-tap to reset": "Húzd a forgatáshoz · csippentés: nagyítás · dupla koppintás: alaphelyzet", "Saved profiles": "Mentett profilok", "Load": "Betöltés", "Run BED_MESH_CALIBRATE now? The printer will home and probe the bed.": "Indítod most a BED_MESH_CALIBRATE-et? A nyomtató home-ol és végigméri az ágyat.", "Checking for updates…": "Frissítés keresése…", "No mesh active – showing the saved profile.": "Nincs aktív mesh – a mentett profil látszik."}};
 const LANGSET=store.get('lang','auto')==='en'?'en':'auto';
 const LANG=LANGSET!=='auto'?LANGSET:((window.KlipperBridge?.lang?.()||navigator.language||'en').toLowerCase().startsWith('hu')?'hu':'en');
 document.documentElement.lang=LANG;
@@ -585,11 +630,20 @@ let step=store.get('step',10);
 // ---- state ----
 const S={state:'standby',file:'',progress:0,elapsed:0,layer:[0,0],pos:[0,0,0],homed:'',speed:100,flow:100,heaters:{},fans:{},macros:[],log:[],
  extruders:[],tool:'extruder',objects:[],excluded:[],curObj:null,bed:[0,0,250,250],hasExclude:false,
- spools:[],spOk:null,spAt:0,slots:{},slotCol:{},slotInfo:{},u1spool:false,activeSpool:null};
+ spools:[],spOk:null,jobs:[],jobsAt:0,screenUrl:null,spAt:0,slots:{},slotCol:{},slotInfo:{},u1spool:false,activeSpool:null};
 if(DEMO){const sp=(id,v,n,m,c,rw,iw,loc,mc)=>({id,filament:{name:n,material:m,color_hex:c,multi_color_hexes:mc||null,diameter:1.75,vendor:{name:v}},remaining_weight:rw,initial_weight:iw,used_weight:iw-rw,location:loc,last_used:'2026-12-03T18:20:00Z'});
  S.spOk=true;S.spools=[sp(4,'Snapmaker','SnapSpeed Red','PLA','E72F1D',612,1000,'U1'),sp(2,'Snapmaker','SnapSpeed White','PLA','E2DEDB',344,1000,'U1'),sp(9,'FilamentLAB','Olive Green','PLA','546223',781,1000,'U1'),sp(6,'FilamentLAB','Black','PETG','000000',903,1000,'U1'),
   sp(11,'eSun','Transparent Blue','PETG','1E6FD9',1000,1000,'Shelf A'),sp(3,'Polymaker','PolyTerra Orange','PLA','F07A22',455,1000,'Shelf A'),sp(12,'Sunlu','Silk Gold/Silver','PLA','',690,1000,'Dry box','D4A537,C9CCD1'),sp(7,'Elegoo','Grey','PLA','8A8D91',85,1000,'Shelf B'),sp(15,'Overture','Yellow','TPU','F2D21B',720,1000,'Dry box')];
- S.slots={extruder:4,extruder1:2,extruder2:9,extruder3:6};
+ S.slots={extruder:4,extruder1:2,extruder2:9,extruder3:6};S.u1spool=true;S.screenUrl='demo';S.slStart=0;S.slFile=S.file;
+ const th=(c,sh)=>({width:300,height:300,data:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1c1e23"/><path d="M15 72 50 88 85 72 50 56z" fill="#2c3440"/>${sh.replace(/C/g,c)}</svg>`)});
+ const jb=(f,st,ago,et,w,cols,types,names,sh)=>({filename:f,status:st,end_time:Date.now()/1000-ago*3600,metadata:{estimated_time:et,filament_weight_total:w.reduce((a,b)=>a+b,0),layer_height:.2,filament_colors:cols,filament_type:types.join(';'),filament_name:names.join('";"'),filament_weights:w,thumbnails:[th(cols[w.findIndex(x=>x>0)],sh)]}});
+ const U1c=['#000000','#E2DEDB','#546223','#000000'],U1t=['PETG','PLA','PLA','PETG'],U1n=['FilamentLAB PETG Black-orca','Generic PLA @U1 0.4 nozzle','FilamentLAB PLA olive green-orca','FilamentLAB PETG Black-orca'];
+ S.jobs=[jb('INTERSECTIONS_FULL_PETG_96.5g_2h47m.gcode','completed',3,10002,[96.5,0,0,0],U1c,U1t,U1n,'<path d="M30 70 50 40 70 70z" fill="C" stroke="#fff3"/><path d="M38 66 50 48 62 66z" fill="#0006"/>'),
+  jb('Recessed+Heart+Keyring+Bambu_PLA_17.2g_32m46s.gcode','completed',26,1966,[16.3,1,0,0],['#C13E3E','#E2DEDB','#546223','#000000'],['PLA','PLA','PLA','PETG'],['Snapmaker PLA SnapSpeed @U1','Snapmaker PLA SnapSpeed @U1','FilamentLAB PLA olive green-orca','FilamentLAB PETG Black-orca'],'<path d="M50 78C30 64 26 52 34 46c6-4 12-1 16 5 4-6 10-9 16-5 8 6 4 18-16 32z" fill="C"/><circle cx="50" cy="60" r="5" fill="#E2DEDB"/>'),
+  jb('CANVAS_benchy_PLA_0.2mm.gcode','completed',50,5100,[14.2,0,0,0],['#E72F1D','#E2DEDB','#546223','#000000'],['PLA','PLA','PLA','PETG'],['Snapmaker PLA SnapSpeed','Generic PLA','FilamentLAB PLA olive','FilamentLAB PETG'],'<path d="M28 70h44l-6 8H34z M36 70V54h18l6 16" fill="C"/><rect x="40" y="42" width="12" height="12" fill="C"/>'),
+  jb('cable_clips_x8_PETG.gcode','cancelled',75,2400,[0,0,0,9.6],U1c,U1t,U1n,'<rect x="30" y="58" width="12" height="12" rx="3" fill="C" stroke="#fff4"/><rect x="46" y="58" width="12" height="12" rx="3" fill="C" stroke="#fff4"/><rect x="62" y="58" width="12" height="12" rx="3" fill="C" stroke="#fff4"/>'),
+  Object.assign(jb('wall_hook_PLA_0.2mm.gcode',null,0,2900,[0,22,0,0],['#E72F1D','#E2DEDB','#546223','#000000'],['PLA','PLA','PLA','PETG'],['Red','White','Olive','Black'],'<path d="M42 78V48a8 8 0 0 1 16 0v6" stroke="C" stroke-width="7" fill="none"/>'),{end_time:null}),
+  jb('logo_4color_coaster.gcode','completed',120,4300,[6.1,8.4,3.2,2.9],['#E72F1D','#E2DEDB','#546223','#000000'],['PLA','PLA','PLA','PETG'],['Red','White','Olive','Black'],'<ellipse cx="50" cy="66" rx="26" ry="10" fill="#E2DEDB"/><ellipse cx="50" cy="64" rx="14" ry="5" fill="C"/><ellipse cx="42" cy="66" rx="4" ry="2" fill="#546223"/>')];
  S.hasMesh=true;S.mesh={profile_name:'',probed_matrix:[[]],mesh_min:[0,0],mesh_max:[0,0],profiles:{default:{mesh_params:{min_x:3,max_x:267,min_y:3,max_y:267},
   points:Array.from({length:9},(_,r)=>Array.from({length:9},(_,c)=>+(.25-.09*c*(r<3?(3-r)*.6:0)+.08*Math.sin(r/1.7+c/2.5)+.05*Math.cos(c*1.3)-(r<2&&c>6?.25:0)).toFixed(4)))}}};
  S.meta={estimated_time:7900,first_layer_height:.2,layer_height:.2};Object.assign(S,{state:'printing',file:'CANVAS_benchy_PLA_0.2mm.gcode',progress:.37,elapsed:2780,layer:[42,120],pos:[128.4,131.2,8.4],homed:'xyz',
@@ -613,7 +667,8 @@ const cap=x=>x.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
 let OBJ='',discovered=false;
 // Snapmaker-style error info: print_stats.exception / exception_manager.exceptions (AI defect detection, tangle, ...)
 // remaining time like Fluidd's "slicer" estimate: slicer total time minus print time; file progress as fallback
-function remSlicer(){const est=S.meta?.estimated_time;return est>0?Math.max(0,est-S.elapsed):null}
+function remSlicer(){const est=S.meta?.estimated_time;if(!(est>0))return null;if(S.slStart==null)return est; // not counting down while PRINT_START runs
+ return Math.max(0,est-(S.elapsed-S.slStart))}
 function remCalc(){return S.progress>.01?S.elapsed/S.progress-S.elapsed:null}
 // ETA uses the slicer estimate; once that runs out (0) while still printing, it switches to the calculated one
 function remaining(){const s=remSlicer();return s!=null&&s>0?s:remCalc()}
@@ -643,7 +698,7 @@ async function discover(){ // read what this printer has: heaters, sensors, fans
  for(const o of objs){const m=o.match(/^fan_generic (.+)$/);if(m)S.fans[o]={n:cap(m[1]),v:0}}
  S.macros=objs.filter(o=>/^gcode_macro [^_]/.test(o)).map(o=>o.slice(12).toUpperCase()).sort();
  S.u1spool=objs.includes('print_task_config'); // Snapmaker U1: per-channel spool id + filament colour live in print_task_config
- S.hasSetSpool=objs.includes('gcode_macro SET_SPOOL_ID');S.spAt=0;S.spOk=null;S.spools=[];S.slots={};S.slotCol={};S.slotInfo={};spoolStatus();
+ S.hasSetSpool=objs.includes('gcode_macro SET_SPOOL_ID');S.jobs=[];S.jobsAt=0;findScreen();S.spAt=0;S.spOk=null;S.spools=[];S.slots={};S.slotCol={};S.slotInfo={};spoolStatus();
  OBJ=['print_stats','virtual_sdcard','toolhead','gcode_move','motion_report',...(S.hasExclude?['exclude_object']:[]),...(S.hasExc?['exception_manager']:[]),...(S.u1spool?['print_task_config']:[]),...Object.keys(S.heaters),...Object.keys(S.fans)].map(encodeURIComponent).join('&');
  renderMacros();discovered=true}
 async function fetchMesh(){ // bed mesh changes rarely: read it every 30 s
@@ -718,6 +773,73 @@ function pickSheet(k){const keys=slotKeys(),i=keys.indexOf(k),cur=S.slots[k];
  const draw=()=>{const q=$('#pkQ').value.toLowerCase().trim();$('#pkList').innerHTML=S.spools.filter(x=>!x.archived&&(!q||[x.id,x.filament?.name,x.filament?.material,x.filament?.vendor?.name,x.location].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>(b.id===cur)-(a.id===cur)||String(b.last_used||'').localeCompare(String(a.last_used||''))).map(x=>spRow(x,`data-asg="${esc(k)},${x.id}"`)).join('')||`<p class="spempty">${t('No spools found.')}</p>`};
  $('#pkQ').oninput=draw;draw()}
+// ---- Remote screen (printer's own touchscreen, e.g. paxx12 fb-http at /screen/) ----
+async function findScreen(){S.screenUrl=null;
+ try{const w=(await api('/server/webcams/list')).result.webcams||[];const g=w.find(c=>c.service==='iframe'&&c.enabled!==false);if(g)S.screenUrl=g.stream_url}catch{}
+ if(!S.screenUrl&&S.u1spool)S.screenUrl='/screen/'; // Snapmaker U1 extended firmware
+ if(S.screenUrl&&!/^https?:/.test(S.screenUrl))S.screenUrl=printers[cur].url+S.screenUrl;
+ $('#scrBtn').classList.toggle('hide',!S.screenUrl);toggleScreen(!!S.screenUrl&&store.get('scrOn_'+cur,false),false)}
+let scrOn=false;
+function toggleScreen(on,save=true){scrOn=on;const f=$('#scr'),c=$('#cam');c.classList.toggle('scr',on);f.classList.toggle('hide',!on);
+ $('#scrBtn').innerHTML=`<svg class="ico"><use href="#${on?'i-cam':'i-touch'}"/></svg>`;$('#scrBtn').setAttribute('aria-label',t(on?'Camera':'Printer screen'));
+ if(on){if(DEMO){if(!f.srcdoc)f.srcdoc=DEMO_SCREEN}else if(f.dataset.u!==S.screenUrl){f.dataset.u=S.screenUrl;f.src=S.screenUrl}}
+ else if(!DEMO){f.removeAttribute('src');f.dataset.u=''} // unload so the printer stops sending frames
+ if(save)store.set('scrOn_'+cur,on)}
+const DEMO_SCREEN=`<body style="margin:0;background:#101114;color:#eee;font:13px sans-serif;height:100vh;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:38px 1fr 1fr;gap:8px;padding:8px;box-sizing:border-box">
+<div style="grid-column:1/4;display:flex;justify-content:space-between;align-items:center;padding:0 6px"><b>Snapmaker U1</b><span>37% · 1h 25m</span></div>
+${['Print','Control','Filament','Calibrate','Settings','Info'].map((x,i)=>`<button onclick="this.style.background='#e8a33a'" style="border:0;border-radius:10px;background:#24262c;color:#eee;font:600 14px sans-serif">${x}</button>`).join('')}</body>`;
+// ---- Files: recent prints from Moonraker history ----
+const jobName=f=>(f||'').split('/').pop().replace(/\.gcode$/i,'');
+function thumbUrl(j,big){const th=(j.metadata?.thumbnails||[]).slice().sort((a,b)=>big?b.width-a.width:Math.abs(a.width-96)-Math.abs(b.width-96))[0];if(!th)return null;
+ if(th.data)return th.data;const dir=j.filename.includes('/')?j.filename.slice(0,j.filename.lastIndexOf('/')+1):'';
+ return printers[cur].url+'/server/files/gcodes/'+(dir+th.relative_path).split('/').map(encodeURIComponent).join('/')}
+function usedTools(m){const w=m?.filament_weights||m?.filament_weight||[],c=m?.filament_colors||[];const types=(m?.filament_type||'').split(';'),names=(m?.filament_name||'').split(/";"/);
+ return c.map((col,i)=>({i,col:hex6((col||'').replace('#','')),type:types[i]||'',name:(names[i]||'').replace(/^"|"$/g,'').replace(/-orca$|@U1.*$/,'').trim(),w:+w[i]||0})).filter(x=>x.w>0||(!w.length&&x.col))}
+let fDir='';
+async function fetchJobs(force){if(DEMO)return renderFiles();if(!force&&Date.now()-S.jobsAt<20000)return renderFiles();S.jobsAt=Date.now();
+ try{const [d,h]=await Promise.all([api('/server/files/directory?path='+encodeURIComponent('gcodes'+(fDir?'/'+fDir:''))+'&extended=true'),api('/server/history/list?limit=300&order=desc').catch(()=>null)]);
+  const last={};for(const j of h?.result?.jobs||[])if(!last[j.filename])last[j.filename]=j;
+  const r=d.result,pre=fDir?fDir+'/':'';
+  S.fdirs=(r.dirs||[]).filter(x=>!x.dirname.startsWith('.')).sort((a,b)=>a.dirname.localeCompare(b.dirname));
+  S.jobs=(r.files||[]).filter(f=>/\.(gcode|g|gco|ufp)$/i.test(f.filename)).map(f=>{const fn=pre+f.filename,j=last[fn];
+   return{filename:fn,modified:f.modified,size:f.size,metadata:f.metadata||f,status:j?.status||null,end_time:j?.end_time,start_time:j?.start_time}})
+   .sort((a,b)=>(b.modified||0)-(a.modified||0))}catch(e){if(fDir){fDir='';S.jobsAt=0;return fetchJobs(true)}}
+ renderFiles()}
+const jst=st=>!st?['ok','New']:st==='completed'?['ok','Completed']:st==='cancelled'?['mid','Cancelled']:st==='in_progress'?['mid','Printing']:['bad','Error'];
+function renderFiles(){if($('#tab-files').classList.contains('hide'))return;
+ const q=($('#fQ').value||'').toLowerCase().trim(),dirs=(S.fdirs||[]).filter(x=>!q||x.dirname.toLowerCase().includes(q));
+ const list=S.jobs.map((j,n)=>[j,n]).filter(([j])=>!q||j.filename.toLowerCase().includes(q));
+ $('#fTitle').textContent=fDir?fDir.split('/').pop():t('Files');$('#fCount').textContent=S.jobs.length||'';
+ const dirRow=(name,path,icon)=>`<button class="fr" data-fdir="${esc(path)}"><span class="thumb ph"><svg class="ico"><use href="#i-folder"/></svg></span><span class="nm2"><b>${icon||''}${esc(name)}</b></span></button>`;
+ $('#fList').innerHTML=(fDir?dirRow(t('Back'),fDir.includes('/')?fDir.slice(0,fDir.lastIndexOf('/')):'','← '):'')+dirs.map(x=>dirRow(x.dirname,(fDir?fDir+'/':'')+x.dirname)).join('')+
+  (list.length?list.map(([j,n])=>{const m=j.metadata||{},u=thumbUrl(j),[c,l]=jst(j.status);
+  return `<button class="fr" data-job="${n}">${u?`<img class="thumb" loading="lazy" src="${esc(u)}" alt="">`:`<span class="thumb ph"><svg class="ico"><use href="#i-folder"/></svg></span>`}
+   <span class="nm2"><b>${esc(jobName(j.filename))}</b><small><span class="jst ${c}">${t(l)}</span>${m.estimated_time?fmt(m.estimated_time):''}${m.filament_weight_total?' · '+Math.round(m.filament_weight_total)+' g':''}
+   <span class="dots">${usedTools(m).map(x=>`<i style="background:#${x.col||'888'}"></i>`).join('')}</span></small></span></button>`}).join(''):dirs.length?'':`<p class="spempty">${t('No files.')}</p>`)}
+function loadedSlots(){return slotKeys().map((k,i)=>({k,i,col:slotColor(k),mat:slotMat(k)}))}
+function colDist(a,b){if(!a||!b)return 999;const p=x=>[0,2,4].map(i=>parseInt(x.substr(i,2),16));const A=p(a),B=p(b);return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])}
+function autoMap(tools){const sl=loadedSlots(),used=new Set(),map={};
+ for(const x of tools){let best=null,bs=1e9;for(const s2 of sl){const sc=(s2.mat&&x.type&&s2.mat.toUpperCase()!==x.type.toUpperCase()?500:0)+colDist(x.col,s2.col)+(used.has(s2.i)?300:0);if(sc<bs){bs=sc;best=s2.i}}
+  map[x.i]=best??Math.min(x.i,sl.length-1);used.add(map[x.i])}return map}
+let fMap={};
+function fileSheet(n){const j=S.jobs[n];if(!j)return;const m=j.metadata||{},tools=usedTools(m),multi=S.u1spool&&slotKeys().length>1&&tools.length,busy=['printing','paused'].includes(S.state);
+ fMap=multi?autoMap(tools):{};const big=thumbUrl(j,true),sl=loadedSlots();
+ const draw=()=>{const mp=$('#fmap');if(!mp)return;mp.innerHTML=tools.map(x=>{const ch=fMap[x.i],s2=sl[ch],bad=s2?.mat&&x.type&&s2.mat.toUpperCase()!==x.type.toUpperCase();
+   return `<div class="maprow"><div class="src"><span class="sw" style="width:22px;height:22px;background:#${x.col||'888'}"></span><span><b>T${x.i+1} · ${esc(x.type)}</b><small>${esc(x.name)}${x.w?' · '+x.w.toFixed(1)+' g':''}</small>${bad?`<p class="mwarn">⚠ ${t('Material differs')}</p>`:''}</span></div><span class="arr">→</span>
+   <div class="slotsel">${sl.map(s3=>`<button data-fm="${x.i},${s3.i}" class="${s3.i===ch?'on':''}"><i style="background:${s3.col?'#'+s3.col:'transparent'}"></i>${s3.i+1}</button>`).join('')}</div></div>`}).join('')};
+ sheet(`${big?`<img class="fbig" src="${esc(big)}" alt="">`:''}<h3 style="word-break:break-word">${esc(jobName(j.filename))}</h3>
+  <div class="spd"><span>${t('Print time')}</span><b>${m.estimated_time?fmt(m.estimated_time):'—'}</b><span>${t('Filament')}</span><b>${m.filament_weight_total?Math.round(m.filament_weight_total)+' g':'—'}${m.filament_type?' · '+esc([...new Set(tools.map(x=>x.type))].join(', ')):''}</b>
+  <span>${t('Layer height')}</span><b>${m.layer_height?m.layer_height+' mm':'—'}</b><span>${t('Last printed')}</span><b>${j.end_time||j.start_time?new Date((j.end_time||j.start_time)*1000).toLocaleString(LANG,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—'} · ${t(jst(j.status)[1])}</b></div>
+  ${multi?`<p class="lbl" style="margin:12px 0 2px">${t('Filament mapping')}</p><div id="fmap"></div>`:''}
+  <div class="act"><button data-close>${t('Cancel')}</button><button class="p" data-fstart="${n}" ${busy?'disabled':''}>${t(busy?'Printer is busy':'Start print')}</button></div>`);
+ fileSheet.draw=draw;draw()}
+async function startPrint(n){const j=S.jobs[n];if(!j)return;close();
+ if(DEMO){toast(t('Print started'));return}
+ try{const tools=usedTools(j.metadata);
+  if(S.u1spool&&slotKeys().length>1&&tools.length) // Snapmaker: tell the printer which physical slot each slicer tool prints from
+   await gcode(tools.map(x=>`SET_PRINT_EXTRUDER_MAP CONFIG_EXTRUDER=${x.i} MAP_EXTRUDER=${fMap[x.i]??x.i}`).join('\n'));
+  await api('/printer/print/start?filename='+encodeURIComponent(j.filename),{method:'POST'});toast(t('Print started'));document.querySelector('nav [data-tab=dash]').click()
+ }catch(e){toast(t(String(e.message)==='404'?'File not found on the printer.':'Error')+(String(e.message)==='404'?'':': '+e.message))}}
 async function poll(){
  if(DEMO){demoTick();render();return}
  if(!printers.length)return;
@@ -726,6 +848,12 @@ async function poll(){
   const d=(await api('/printer/objects/query?'+OBJ)).result.status;
   const ps=d.print_stats||{};S.alert=alertText(ps.exception)||alertText((d.exception_manager?.exceptions||[])[0])||'';S.state=ps.state||'standby';S.file=ps.filename||'';S.elapsed=ps.print_duration||0;
   S.progress=d.virtual_sdcard?.progress||0;
+  if(!['printing','paused'].includes(S.state)||S.slFile!==S.file){S.slFile=S.file;S.slStart=null}
+  if(['printing','paused'].includes(S.state)&&S.slStart==null&&S.meta?.estimated_time>0){
+   // Slicer time starts once Klipper moves on through the file, i.e. after PRINT_START (heating, mesh, priming) has returned.
+   const m=S.meta,fp=d.virtual_sdcard?.file_position||0,span=m.gcode_end_byte-m.gcode_start_byte;
+   const body=span>0?Math.min(1,Math.max(0,(fp-m.gcode_start_byte)/span)):S.progress;
+   if(span>0?fp-m.gcode_start_byte>8192:S.progress>.002)S.slStart=Math.max(0,S.elapsed-body*m.estimated_time)}
   if(S.file&&S.file!==S.metaFile){S.metaFile=S.file;S.meta=null;api('/server/files/metadata?filename='+encodeURIComponent(S.file)).then(r=>S.meta=r.result).catch(()=>{})}
   S.layer=layerOf(ps,d.gcode_move?.gcode_position?.[2]);
   S.pos=(d.gcode_move?.gcode_position||[0,0,0]).slice(0,3);S.homed=d.toolhead?.homed_axes||'';
@@ -1012,7 +1140,7 @@ function notifSheet(){
 
 // ---- in-app update check (GitHub releases) ----
 const REPO='warloo93/klipper-dashboard';
-const APP_VERSION=(()=>{try{return window.KlipperBridge?.version?.()||'2.1.0'}catch{return'2.1.0'}})();
+const APP_VERSION=(()=>{try{return window.KlipperBridge?.version?.()||'2.1.3'}catch{return'2.1.3'}})();
 const verNum=v=>String(v).replace(/^v/i,'').split(/[.-]/).map(x=>parseInt(x)||0);
 const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 async function checkUpdate(manual){
@@ -1084,7 +1212,7 @@ function settingsSheet(){
  ov.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{store.set('lang',b.dataset.lang);location.reload()});
  ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;applyTheme();settingsSheet()});
 }
-function switched(){discovered=false;if(!DEMO){S.spOk=null;S.spools=[];S.slots={};S.slotCol={};S.slotInfo={};$('#spNav').classList.add('hide');if(!$('#tab-spool').classList.contains('hide'))document.querySelector('nav [data-tab=dash]').click()}if(!printers.length){$('#title').textContent='Klipper Dashboard';$('#sub').textContent='';$('#conn').classList.add('off');printerSheet(-1);return}
+function switched(){discovered=false;fDir='';if(!DEMO&&scrOn)toggleScreen(false,false);if(!DEMO){S.spOk=null;S.spools=[];S.slots={};S.slotCol={};S.slotInfo={};$('#spNav').classList.add('hide');if(!$('#tab-spool').classList.contains('hide'))document.querySelector('nav [data-tab=dash]').click()}if(!printers.length){$('#title').textContent='Klipper Dashboard';$('#sub').textContent='';$('#conn').classList.add('off');printerSheet(-1);return}
  $('#title').textContent=printers[cur].name;startCam();poll()}
 
 // ---- events ----
@@ -1103,11 +1231,16 @@ document.addEventListener('click',e=>{const tl=e.target.closest('[data-tools]');
  else if(d.obj&&!S.excluded.includes(d.obj))confirmBox(t('Exclude object'),`${t('Stop printing this object?')} ${d.obj}`,()=>gcode(`EXCLUDE_OBJECT NAME="${d.obj}"`),'d');
  else if(d.ext)gcode(`M83 G1 E${d.ext*$('#extLen').value} F300`);
  else if(d.sp)spoolSheet(+d.sp);
+ else if(d.job!=null)fileSheet(+d.job);
+ else if(d.fm){const[a,b]=d.fm.split(',').map(Number);fMap[a]=b;fileSheet.draw()}
+ else if(d.fstart!=null)startPrint(+d.fstart);
+ else if(d.frefresh)fetchJobs(true);
+ else if(d.fdir!=null){fDir=d.fdir;$('#fQ').value='';if(DEMO)renderFiles();else fetchJobs(true)}
  else if(d.slot){if(S.spOk===true||DEMO)pickSheet(d.slot);else toast(t(S.spOk===false?'Spoolman is not set up in Moonraker.':'Spoolman is not reachable.'))}
  else if(d.asg){const[k,id]=d.asg.split(',');close();assignSpool(k,+id)}
  else if(d.mat!=null){spMat=d.mat;renderSpools()}
  else if(d.sprefresh)fetchSpools(true);
- else if(d.tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===tb));document.querySelectorAll('main[id^=tab-]').forEach(m=>m.classList.toggle('hide',m.id!=='tab-'+d.tab));if(d.tab==='spool'){renderSpools();fetchSpools(true)}scrollTo(0,0)}
+ else if(d.tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===tb));document.querySelectorAll('main[id^=tab-]').forEach(m=>m.classList.toggle('hide',m.id!=='tab-'+d.tab));if(d.tab==='spool'){renderSpools();fetchSpools(true)}if(d.tab==='files')fetchJobs();scrollTo(0,0)}
 });
 $('#menuBtn').onclick=drawer;$('#ttlBtn').onclick=drawer;
 $('#estop').onclick=()=>confirmBox('Emergency stop','The printer stops immediately (M112). A FIRMWARE_RESTART is needed afterwards.',async()=>{if(DEMO){S.state='error';render();toast(t('Emergency stop')+' (demo)')}else{try{await api('/printer/emergency_stop',{method:'POST'})}catch{}}},'d');
@@ -1138,6 +1271,7 @@ $('#gcForm').onsubmit=e=>{e.preventDefault();const v=$('#gcIn').value.trim();if(
  cam.addEventListener('touchend',e=>{if(e.touches.length===0)st=null},{passive:true});
  cam.addEventListener('wheel',e=>{e.preventDefault();const r=cam.getBoundingClientRect();zoomAt(z*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  document.addEventListener('fullscreenchange',()=>setTimeout(apply,100));}
+$('#scrBtn').onclick=()=>toggleScreen(!scrOn);
 $('#fsBtn').onclick=()=>{const c=$('#cam');(document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.())?.catch?.(()=>{})};
 
 // app goes to background / comes back: drop the stream and reconnect at once (no waiting for ICE timeout)
@@ -1146,7 +1280,7 @@ window.appResume=()=>{const n=Date.now();if(n-(appResume.t||0)<1500)return;appRe
 document.addEventListener('visibilitychange',()=>document.hidden?appPause():appResume());
 window.appBack=()=>{if(ov.innerHTML){close();return true}if($('#tab-dash').classList.contains('hide')){document.querySelector('nav [data-tab=dash]').click();return true}return false};
 $('#demoNote').classList.toggle('hide',!DEMO);
-$('#fab').classList.toggle('hide',!store.get('fab',false));renderMesh();applyLayout();syncNative();if(DEMO)$('#spNav').classList.remove('hide');$('#spQ').oninput=renderSpools;render();switched();setInterval(poll,1000);setTimeout(()=>checkUpdate(false),4000);
+$('#fab').classList.toggle('hide',!store.get('fab',false));renderMesh();applyLayout();syncNative();if(DEMO){$('#spNav').classList.remove('hide');$('#scrBtn').classList.remove('hide')}$('#spQ').oninput=renderSpools;$('#fQ').oninput=renderFiles;render();switched();setInterval(poll,1000);setTimeout(()=>checkUpdate(false),4000);
 const loop=()=>{ct++;if(!$('#demoCam').classList.contains('hide'))drawCam();setTimeout(()=>requestAnimationFrame(loop),66)};loop();
 log('// Klipper Dashboard ready');
 }
