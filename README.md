@@ -15,6 +15,11 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
   <img src="docs/spool-attach.png" width="200" alt="Attach a spool to a toolhead">
 </p>
 <p>
+  <img src="docs/files.png" width="200" alt="Files tab">
+  <img src="docs/print-mapping.png" width="200" alt="Start a print with slot mapping">
+  <img src="docs/printer-screen.png" width="200" alt="Printer touchscreen in the camera card">
+</p>
+<p>
   <img src="docs/bed-mesh.png" width="200" alt="Bed mesh 3D view">
   <img src="docs/control.png" width="200" alt="Control tab">
   <img src="docs/notifications.png" width="200" alt="Notification settings">
@@ -29,6 +34,8 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 - **Temperatures** with ring gauges and presets
 - **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked, each drawn in its loaded filament's colour
 - **Spoolman** tab (via Moonraker, no extra setup): browse and search spools, see remaining weight, and attach a spool to a toolhead. On the Snapmaker U1 extended (paxx12) firmware this uses `SET_SPOOL_ID`, so the printer tracks it per channel
+- **Files** tab: every G-code file on the printer with thumbnail, print time, filament and last result; search, folders, and start a print. On the Snapmaker U1 you pick which slot each slicer filament prints from (`SET_PRINT_EXTRUDER_MAP`)
+- **Printer screen**: switch the camera card to the printer's own touchscreen (Snapmaker U1 extended firmware `/screen/`, or any Moonraker webcam of type iframe) and use it by touch
 - **Exclude objects** from a bed map while printing
 - **Bed mesh** 3D view (rotate, zoom)
 - **In-app updates**: checks GitHub releases, downloads the new APK and opens the installer
@@ -37,7 +44,7 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 - **Customizable dashboard** where you reorder, hide or move cards between tabs
 - **Dark and light mode**
 - **Languages:** English, plus Hungarian picked automatically from the phone's language
-- **Remaining time** from the slicer estimate and calculated from progress, side by side, plus an **ETA** clock
+- **Remaining time** from the slicer estimate and calculated from progress, side by side, plus an **ETA** clock. The slicer countdown starts once PRINT_START (heating, mesh, priming) has finished
 - **Live velocity** (mm/s) and **volumetric flow** (mm³/s) while printing
 - **Printer alerts** (e.g. Snapmaker AI defect detection, filament tangle) as notifications with a snapshot
 - Layer number is worked out from Z and the file's layer heights when the slicer doesn't report it
