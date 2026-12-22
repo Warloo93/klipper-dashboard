@@ -13,6 +13,7 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
   <img src="docs/temps-axis.png" width="200" alt="Toolheads in filament colour">
   <img src="docs/spoolman.png" width="200" alt="Spoolman tab">
   <img src="docs/spool-attach.png" width="200" alt="Attach a spool to a toolhead">
+  <img src="docs/spool-new.png" width="200" alt="Add a new spool">
 </p>
 <p>
   <img src="docs/files.png" width="200" alt="Files tab">
@@ -34,6 +35,7 @@ No ads, no account, no cloud. The app talks straight to your printer's Moonraker
 - **Temperatures** with ring gauges and presets
 - **4-toolhead view** (e.g. Snapmaker U1): all toolheads side by side, active one marked, each drawn in its loaded filament's colour
 - **Spoolman** tab (via Moonraker, no extra setup): browse and search spools, see remaining weight, and attach a spool to a toolhead. On the Snapmaker U1 extended (paxx12) firmware this uses `SET_SPOOL_ID`, so the printer tracks it per channel
+- **Add, edit and archive spools** from the app: manufacturer and filament suggestions from your Spoolman and from SpoolmanDB, weigh-in helper (scale weight minus empty spool), and on the Snapmaker U1 a one-tap spool from the toolhead's RFID tag
 - **Files** tab: every G-code file on the printer with thumbnail, print time, filament and last result; search, folders, and start a print. On the Snapmaker U1 you pick which slot each slicer filament prints from (`SET_PRINT_EXTRUDER_MAP`)
 - **Printer screen**: switch the camera card to the printer's own touchscreen (Snapmaker U1 extended firmware `/screen/`, or any Moonraker webcam of type iframe) and use it by touch
 - **Exclude objects** from a bed map while printing

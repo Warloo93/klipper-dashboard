@@ -10,8 +10,8 @@ android {
         applicationId = "com.klipperdash.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "2.1.3"
+        versionCode = 23
+        versionName = "2.1.4"
     }
 
     // One fixed key for every build (here, Android Studio, GitHub Actions), so updates install over each other.
